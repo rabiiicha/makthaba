@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAKTHABA — Smart 3D Library Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --walnut: #302622;
+      --oxblood: #67343A;
+      --tobacco: #9A704F;
+      --aged-paper: #D4BE9D;
+      --parchment: #EDE2CF;
+      --parchment-light: #F6EFE2;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--parchment);
+      color: var(--walnut);
+      font-family: 'Google Sans', 'Plus Jakarta Sans', 'Noto Kufi Arabic', system-ui, -apple-system, sans-serif;
+    }
+    html[lang="ar"] body {
+      font-family: 'Noto Kufi Arabic', 'Google Sans', system-ui, sans-serif;
+    }
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #three-canvas:active { cursor: grabbing; }
+    .glass-warm {
+      background: rgba(237, 226, 207, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(154, 112, 79, 0.35);
+      color: var(--walnut);
+    }
+    .glass-dark {
+      background: rgba(48, 38, 34, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 190, 157, 0.25);
+      color: var(--parchment);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(154, 112, 79, 0.4); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(103, 52, 58, 0.65); }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.2s ease-out forwards; }
+  </style>
+  <style>
+    h1,h2,h3 { font-family: 'Amiri', Georgia, serif; letter-spacing: 0; }
+    header { background: linear-gradient(180deg,#3d302a,#2a211d) !important; box-shadow: inset 0 -3px 0 #9A704F, 0 6px 18px #0004; }
+    #portal-body { background: radial-gradient(ellipse at 50% 0, #fbf6ec, #EDE2CF 70%); }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #C9A24E; outline-offset: 2px; }
+    #three-canvas + * { font-variant-numeric: tabular-nums; }
+    button[aria-pressed="true"] { background: #67343A !important; color: #fff; }
+    #qf { width: min(520px, 94vw); border: 1px solid #9A704F; border-radius: 16px; padding: 16px; background: #F6EFE2; color: #302622; box-shadow: 0 30px 80px #0007; }
+    #qf::backdrop { background: #1c1512b0; backdrop-filter: blur(4px); }
+    #qf input { width: 100%; padding: 10px 12px; border: 1px solid #9A704F; border-radius: 10px; background: #fff; }
+    #qf p { font-size: 12px; margin: 10px 2px; }
+    #qf ul { max-height: 45vh; overflow: auto; list-style: none; padding: 0; margin: 0; }
+    #qf li button { width: 100%; text-align: start; padding: 8px 10px; border-bottom: 1px solid #D4BE9D; }
+    #qf li button:hover { background: #EDE2CF; }
+    #qf li span { display: block; font-size: 12px; opacity: .75; }
+    #qf > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    #qf > div button { padding: 6px 12px; border-radius: 8px; background: #67343A; color: #F6EFE2; font-size: 12px; }
+    @media (max-width: 480px) { #brand-title { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* All Arabic text in Amiri, matching the kitab names */
+    body, body *:not(svg):not(path) { font-family: 'Plus Jakarta Sans', 'Amiri', serif !important; }
+    h1, h2, h3, h4, #qf b, html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(path), [dir="rtl"], [dir="rtl"] * { font-family: 'Amiri', serif !important; }
+  </style>
+  <style>
+    .cat-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; align-items: start; }
+    .cat-groups details { background: #F6EFE2; border: 1px solid #D4BE9D; border-inline-start: 5px solid #67343A; border-radius: 12px; }
+    .cat-groups summary { cursor: pointer; padding: 10px 14px; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; }
+    .cat-groups summary b { font-size: 17px; }
+    .cat-groups summary span { grid-column: 1; font-size: 12px; opacity: .75; }
+    .cat-groups summary small { grid-column: 2; grid-row: 1; align-self: center; color: #67343A; }
+    .cat-groups details > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 12px; }
+    .cat-chip { display: inline-flex; gap: 8px; align-items: center; padding: 5px 11px; border: 1px solid #D4BE9D; border-radius: 99px; background: #EDE2CF; font-size: 13px; }
+  </style>
+</head>
+
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-[#EDE2CF] text-[#302622]">
+
+  <!-- Top Navigation Header (Walnut #302622) -->
+  <header class="h-16 shrink-0 bg-[#302622] border-b border-[#9A704F]/40 px-3 sm:px-6 flex items-center justify-between gap-2 z-30 shadow-md">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#67343A] to-[#9A704F] border border-[#D4BE9D]/40 flex items-center justify-center shadow-lg shrink-0">
+        <i data-lucide="book-open" class="w-5 h-5 text-[#EDE2CF]"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="brand-title" class="text-base sm:text-lg font-extrabold tracking-tight text-[#EDE2CF] truncate">MAKTHABA</h1>
+          <span id="role-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#67343A] text-[#EDE2CF] border border-[#D4BE9D]/30">
+            Patron
+          </span>
+        </div>
+        <p id="brand-sub" class="hidden md:block text-[11px] text-[#D4BE9D] truncate">Smart Library Portal & 3D Locator</p>
+      </div>
+    </div>
+
+    <!-- Right Action Bar -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-lang-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#3F322D] hover:bg-[#9A704F] text-[#EDE2CF] border border-[#9A704F]/50 transition whitespace-nowrap">
+        العربية
+      </button>
+
+      <button id="btn-switch-role" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#3F322D] hover:bg-[#9A704F]/40 text-[#EDE2CF] border border-[#D4BE9D]/30 transition whitespace-nowrap hidden sm:inline-flex">
+        Admin Mode
+      </button>
+
+      <button id="btn-open-auth" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3F322D] hover:bg-[#9A704F]/40 text-[#EDE2CF] border border-[#D4BE9D]/30 transition flex items-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="user-circle" class="w-4 h-4 text-[#D4BE9D]"></i>
+        <span id="auth-btn-label" class="max-w-[110px] truncate">Sign In</span>
+      </button>
+      <button id="btn-sign-out" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#67343A]/80 hover:bg-[#67343A] text-[#EDE2CF] border border-[#D4BE9D]/30 transition whitespace-nowrap" title="Sign Out">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <!-- Corner Switch to 3D View / Back to Portal -->
+      <button id="btn-toggle-view" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] border border-[#D4BE9D]/40 shadow-lg transition flex items-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="box" class="w-4 h-4 text-[#D4BE9D]"></i>
+        <span id="toggle-view-label">3D Library</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <div class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- ====================================================== -->
+    <!-- VIEW 1: PORTAL HOME (PARCHMENT & AGED PAPER THEME)     -->
+    <!-- ====================================================== -->
+    <section id="portal-view" class="h-full w-full flex flex-col overflow-hidden bg-[#EDE2CF]">
+      <!-- Sub-Navigation Tabs -->
+      <div class="shrink-0 bg-[#E4D5BC] border-b border-[#D4BE9D] px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto custom-scroll">
+        <nav id="portal-tabs" class="flex items-center gap-1.5"></nav>
+        <button id="btn-switch-role-mobile" type="button" class="sm:hidden shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#302622] text-[#EDE2CF]">
+          Admin
+        </button>
+      </div>
+
+      <!-- Scrollable Portal Body -->
+      <div id="portal-body" class="flex-1 overflow-y-auto custom-scroll"></div>
+
+      <!-- Floating Bottom Corner 3D Quick Switch -->
+      <button id="btn-corner-3d-fab" type="button" class="fixed bottom-5 end-5 z-20 px-4 py-2.5 rounded-full bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] border border-[#D4BE9D]/50 font-bold text-xs shadow-2xl flex items-center gap-2 transition hover:scale-105">
+        <i data-lucide="box" class="w-4 h-4 text-[#D4BE9D]"></i>
+        <span id="fab-3d-label">Open 3D View</span>
+      </button>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- VIEW 2: INTERACTIVE 3D REAL-WOOD LIBRARY VIEWER        -->
+    <!-- ====================================================== -->
+    <section id="viewer-3d-section" class="hidden h-full w-full relative overflow-hidden" style="background: radial-gradient(circle at 50% 35%, #473933 0%, #241C19 78%);">
+      <canvas id="three-canvas"></canvas>
+
+      <!-- Hover Tooltip -->
+      <div id="hover-tooltip" class="hidden pointer-events-none fixed z-30 px-3 py-1.5 rounded-xl glass-dark text-xs shadow-xl">
+        <div id="hover-title" class="font-bold text-[#D4BE9D]"></div>
+        <div id="hover-sub" class="text-[11px] text-[#EDE2CF]/90"></div>
+      </div>
+
+      <!-- Top-Start Back Button & Camera Presets -->
+      <div class="absolute top-3 start-3 z-20 flex flex-wrap items-center gap-2">
+        <button id="btn-back-portal" type="button" class="px-3 py-1.5 rounded-xl glass-dark hover:bg-[#67343A] text-xs font-bold text-[#EDE2CF] flex items-center gap-1.5 shadow-lg transition">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-[#D4BE9D]"></i>
+          <span id="lbl-back-portal">Back to Portal</span>
+        </button>
+
+        <div class="glass-dark rounded-xl p-1 flex items-center gap-1 shadow-lg">
+          <button id="cam-iso" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#67343A] text-[#EDE2CF] transition">Isometric</button>
+          <button id="cam-top" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#D4BE9D] hover:bg-[#9A704F]/30 transition">Sky View</button>
+          <button id="cam-door" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#D4BE9D] hover:bg-[#9A704F]/30 transition">Door View</button>
+        </div>
+      </div>
+
+      <!-- Paint-Category Banner -->
+      <div id="paint-banner" class="hidden absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-20 glass-dark border-[#D4BE9D]/50 rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
+        <span id="paint-swatch" class="w-3 h-3 rounded-full inline-block shrink-0"></span>
+        <span id="paint-banner-text" class="font-medium text-[#EDE2CF]"></span>
+        <button id="btn-exit-paint" type="button" class="px-2.5 py-0.5 rounded-full bg-[#67343A] text-[#EDE2CF] font-bold text-[11px]">Done</button>
+      </div>
+
+      <!-- Roaming Banner -->
+      <div id="roam-banner" class="hidden absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-20 glass-dark border-[#D4BE9D]/50 rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#D4BE9D] animate-pulse shrink-0"></span>
+        <span id="roam-text" class="font-semibold text-[#EDE2CF]"></span>
+        <button id="btn-stop-roam" type="button" class="px-2.5 py-0.5 rounded-full bg-[#67343A] hover:bg-[#9A704F] text-[11px] text-[#EDE2CF]">Skip</button>
+      </div>
+
+      <!-- Bottom-Start Controls Hint -->
+      <div id="controls-hint" class="absolute bottom-3 start-3 z-10 glass-dark rounded-xl px-3 py-1.5 text-[11px] text-[#D4BE9D] hidden md:flex items-center gap-3"></div>
+
+      <!-- Bottom-End 3D Tools -->
+      <div class="absolute bottom-3 end-3 z-10 flex flex-col gap-1.5">
+        <button id="btn-zoom-in" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#67343A] text-[#EDE2CF] flex items-center justify-center transition" aria-label="Zoom in">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-zoom-out" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#67343A] text-[#EDE2CF] flex items-center justify-center transition" aria-label="Zoom out">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-cat-overlay" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#67343A] text-[#D4BE9D] flex items-center justify-center transition" aria-label="Toggle category colors">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-walls" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#67343A] text-[#D4BE9D] flex items-center justify-center transition" aria-label="Toggle walls">
+          <i data-lucide="brick-wall" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-dim" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#67343A] text-[#D4BE9D] flex items-center justify-center transition" aria-label="Toggle dim shelves">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Floating Cell / Book Inspector Card -->
+      <section id="inspector-card" class="hidden absolute top-16 sm:top-3 end-3 z-20 w-76 sm:w-84 max-w-[calc(100%-1.5rem)] glass-warm rounded-2xl shadow-2xl overflow-hidden animate-in">
+        <div class="px-3.5 py-2.5 bg-[#302622] text-[#EDE2CF] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D4BE9D] shrink-0"></span>
+            <h2 id="insp-title" class="text-xs sm:text-sm font-bold truncate"></h2>
+          </div>
+          <button id="btn-close-inspector" type="button" class="text-[#D4BE9D] hover:text-white p-1 rounded" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="insp-body" class="p-3.5 space-y-3 max-h-[62vh] overflow-y-auto custom-scroll"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- Auth / Registration Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-[#302622]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#EDE2CF] border-2 border-[#9A704F] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in text-[#302622]">
+      <div class="px-5 py-3.5 bg-[#302622] text-[#EDE2CF] flex items-center justify-between">
+        <h3 id="auth-modal-title" class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#D4BE9D]"></i>
+          <span>MAKTHABA Account</span>
+        </h3>
+        <button id="btn-close-auth" type="button" class="text-[#D4BE9D] hover:text-white p-1 rounded">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#D4BE9D]/60 p-1 rounded-xl border border-[#9A704F]/30">
+          <button id="auth-tab-login" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-[#67343A] text-[#EDE2CF] transition">Sign In</button>
+          <button id="auth-tab-register" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-[#302622] hover:bg-[#EDE2CF]/70 transition">Register</button>
+        </div>
+
+        <form id="login-form" class="space-y-3">
+          <div>
+            <label id="lbl-login-email" class="block text-xs font-semibold text-[#302622] mb-1" for="login-email">Member ID or Email</label>
+            <input id="login-email" type="text" required placeholder="PAT-001 or member@makthaba.app" class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+          </div>
+          <div>
+            <label id="lbl-login-pass" class="block text-xs font-semibold text-[#302622] mb-1" for="login-pass">Password</label>
+            <input id="login-pass" type="password" required placeholder="••••••••" class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+          </div>
+          <div id="login-error" class="hidden text-xs text-[#67343A] bg-[#67343A]/10 border border-[#67343A]/40 rounded-lg px-3 py-2 font-semibold"></div>
+          <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition">Sign In</button>
+          <div id="demo-access-box" class="pt-2 border-t border-[#D4BE9D]">
+            <p id="lbl-demo-access" class="text-[11px] text-[#302622]/75 mb-2">Quick Demo Access (Local Preview Only):</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-demo-admin" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#302622] hover:bg-[#4a3b35] text-[#EDE2CF] transition">Admin Demo</button>
+              <button id="btn-demo-patron" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#9A704F] hover:bg-[#825c3f] text-[#EDE2CF] transition">Patron Demo</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="register-form" class="hidden space-y-3">
+          <div>
+            <label id="lbl-reg-name" class="block text-xs font-semibold text-[#302622] mb-1" for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" required class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lbl-reg-email" class="block text-xs font-semibold text-[#302622] mb-1" for="reg-email">Email</label>
+              <input id="reg-email" type="email" required class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+            </div>
+            <div>
+              <label id="lbl-reg-phone" class="block text-xs font-semibold text-[#302622] mb-1" for="reg-phone">Phone</label>
+              <input id="reg-phone" type="tel" required class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+            </div>
+          </div>
+          <div>
+            <label id="lbl-reg-pass" class="block text-xs font-semibold text-[#302622] mb-1" for="reg-pass">Password</label>
+            <input id="reg-pass" type="password" required class="w-full bg-[#F6EFE2] border border-[#9A704F]/50 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+          </div>
+          <p id="lbl-reg-note" class="text-[11px] text-[#302622]/75">New registrations require Admin approval before sign-in.</p>
+          <button id="btn-reg-submit" type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition">Submit Registration</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#302622] border border-[#D4BE9D]/50 text-xs font-semibold text-[#EDE2CF] shadow-2xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. COMPLETE BILINGUAL DICTIONARY (ENGLISH & ARABIC)
+      // =========================================================
+      const I18N = {
+        en: {
+          brand: 'MAKTHABA',
+          brandSub: 'Smart Library Portal & 3D Locator',
+          langBtn: 'العربية',
+          roleAdmin: 'Admin',
+          rolePatron: 'Patron',
+          switchToAdmin: 'Admin Mode',
+          switchToPatron: 'Patron Mode',
+          signIn: 'Sign In',
+          register: 'Register',
+          view3d: '3D Library',
+          open3dFab: 'Open 3D View',
+          backToPortal: 'Back to Portal',
+          tabCatalog: 'Book Catalog',
+          tabMyLoans: 'My Bookings & Loans',
+          tabAddBook: 'Add Book',
+          tabCategories: 'Categories & Cells',
+          tabApprovals: 'Approvals',
+          tabCirculation: 'Intake & Submit',
+          heroBadge: '23 Wooden Shelf Columns · 138 Mapped Cells',
+          heroTitle: 'Explore MAKTHABA, Book Volumes & Walk to Your Shelf in 3D',
+          heroDesc: 'Search across 40 classical and modern categories by title, author, or language. Click any book to watch the 3D guide roam from the entrance door directly to its wooden shelf cell.',
+          searchPlaceholder: 'Search by title, author, Book ID, language...',
+          allCategories: 'All 40 Categories',
+          allAuthors: 'All Authors',
+          allLanguages: 'All Languages',
+          availableOnly: 'Available only',
+          browseCatsTitle: 'Browse Library Categories',
+          showAllCats: 'Show All 40',
+          showLessCats: 'Collapse',
+          clearCatFilter: 'Clear Filter',
+          booksWord: 'books',
+          statBooks: 'Total Titles',
+          statAvail: 'Available Vols',
+          statCats: 'Categories',
+          statCells: '3D Shelf Cells',
+          booksShown: 'books found',
+          noBooks: 'No books match your current filter. Try clearing the category or search filter.',
+          available: 'Available',
+          checkedOut: 'Booked / Out',
+          locate3d: 'Locate in 3D',
+          bookNow: 'Book & Locate',
+          deleteBook: 'Delete',
+          volShort: 'V',
+          rowShort: 'R',
+          rowWord: 'Row',
+          zoneWord: 'Zone',
+          colWord: 'Column',
+          cellCategory: 'Cell Category',
+          walkFromDoor: 'Walk from Door to',
+          allVolumes: 'All Volumes',
+          booksInCell: 'Books in this Cell',
+          emptyCell: 'No books placed in this cell yet.',
+          camIso: 'Isometric',
+          camTop: 'Sky View',
+          camDoor: 'Door View',
+          hintControls: 'Drag: Orbit · Scroll: Zoom · Right-Drag: Pan · Click Cell: Inspect',
+          roamingPrefix: 'Walking from Door →',
+          skip: 'Skip',
+          done: 'Done',
+          paintPrefix: 'Cell Paint Mode:',
+          paintSuffix: '— click any 3D cell to assign',
+          addBookTitle: 'Catalog New Book',
+          bookId: 'Book ID',
+          language: 'Language',
+          bookTitle: 'Book Title',
+          bookAuthor: 'Book Author',
+          category: 'Category',
+          numVolumes: 'No. of Volumes',
+          volLocations: 'Volume Locations (Column & Row)',
+          volHint: 'Each volume can be assigned to the same cell or a different shelf column & row.',
+          copyVol1: 'Copy Vol 1 to all',
+          saveAndLocate: 'Save Book & Locate in 3D',
+          addCatTitle: 'Add New Category',
+          catNamePh: 'Category name (Arabic or English)',
+          addCatBtn: 'Add Category',
+          assignCellsTitle: 'Assign 3D Wooden Shelf Cells to Categories',
+          assignCellsDesc: 'Click "Select Cells in 3D" on any category to open the 3D library and paint cells directly.',
+          cellsAssigned: 'cells assigned',
+          selectCells3d: 'Select Cells in 3D',
+          pendingApprovals: 'Pending Registrations',
+          noPending: 'No pending patron registrations.',
+          approve: 'Approve',
+          reject: 'Reject',
+          registeredMembers: 'Registered Members',
+          statusPending: 'Pending',
+          statusApproved: 'Approved',
+          statusRejected: 'Rejected',
+          appliedOn: 'Applied',
+          submitBookTitle: 'Submit / Issue Book Out',
+          approvedPatron: 'Approved Patron',
+          availVolLabel: 'Available Book & Volume',
+          loanDays: 'Loan Period (Days)',
+          issueBtn: 'Issue Book',
+          activeLoansTitle: 'Active Loans — Book Intake',
+          noActiveLoans: 'No books currently checked out.',
+          recordIntake: 'Record Book Intake (Return)',
+          intakeHistory: 'Intake History',
+          resetDemo: 'Reset Demo Data',
+          onTime: 'On time',
+          fineLabel: 'Fine',
+          dueLabel: 'Due',
+          returnedLabel: 'Returned',
+          myLoansTitle: 'My Booked & Borrowed Volumes',
+          noMyLoans: 'You have not booked or borrowed any books yet. Browse the catalog to book a volume!',
+          accountTitle: 'MAKTHABA Account',
+          email: 'Email',
+          password: 'Password',
+          fullName: 'Full Name',
+          phone: 'Phone',
+          demoAccess: 'Quick Demo Access:',
+          demoAdmin: 'Admin Demo',
+          demoPatron: 'Patron Demo',
+          regNote: 'New registrations require Admin approval before sign-in.',
+          submitReg: 'Submit Registration',
+          errInvalidLogin: 'Invalid email or password.',
+          errPendingLogin: 'Your registration is awaiting Admin approval.',
+          errRejectedLogin: 'Your registration was not approved.',
+          zoneN: 'North Wall',
+          zoneE: 'East Wall',
+          zoneS: 'South Wall',
+          zoneSW: 'SW Angled'
+        },
+        ar: {
+          brand: 'مكتبة',
+          brandSub: 'بوابة المكتبة الذكية والمستكشف ثلاثي الأبعاد',
+          langBtn: 'English',
+          roleAdmin: 'مدير المكتبة',
+          rolePatron: 'عضو مسجل',
+          switchToAdmin: 'وضع المدير',
+          switchToPatron: 'وضع العضو',
+          signIn: 'تسجيل الدخول',
+          register: 'تسجيل جديد',
+          view3d: 'عرض 3D',
+          open3dFab: 'عرض المكتبة ثلاثي الأبعاد',
+          backToPortal: 'العودة إلى البوابة',
+          tabCatalog: 'فهرس الكتب',
+          tabMyLoans: 'حجوزاتي وإعاراتي',
+          tabAddBook: 'إضافة كتاب',
+          tabCategories: 'التصنيفات والخلايا',
+          tabApprovals: 'اعتماد الأعضاء',
+          tabCirculation: 'الاستلام والتسليم',
+          heroBadge: '23 عمود رفوف خشبية · 138 خلية مرمّزة',
+          heroTitle: 'تصفح مكتبة واحجز كتابك وتجوّل إلى رفّه ثلاثي الأبعاد',
+          heroDesc: 'ابحث عبر 40 قسماً وتصنيفاً شرعياً ولغوياً وعلمياً حسب العنوان أو المؤلف أو اللغة. اختر أو احجز أي مجلد لمشاهدة المسار ثلاثي الأبعاد من باب الدخول حتى خليته.',
+          searchPlaceholder: 'ابحث بالعنوان، المؤلف، رقم الكتاب، اللغة...',
+          allCategories: 'كل التصنيفات (40)',
+          allAuthors: 'كل المؤلفين',
+          allLanguages: 'كل اللغات',
+          availableOnly: 'المتاح فقط',
+          browseCatsTitle: 'أقسام وتصنيفات المكتبة',
+          showAllCats: 'عرض الكل (40)',
+          showLessCats: 'إخفاء القائمة',
+          clearCatFilter: 'إلغاء التصفية',
+          booksWord: 'كتاب',
+          statBooks: 'إجمالي العناوين',
+          statAvail: 'المجلدات المتاحة',
+          statCats: 'التصنيفات',
+          statCells: 'خلايا الرفوف',
+          booksShown: 'كتاب معروض',
+          noBooks: 'لا توجد كتب مطابقة للتصفية الحالية. جرّب إلغاء تصفية التصنيف أو البحث.',
+          available: 'متاح',
+          checkedOut: 'محجوز / مُعار',
+          locate3d: 'عرض الموقع 3D',
+          bookNow: 'احجز واعرض 3D',
+          deleteBook: 'حذف',
+          volShort: 'م',
+          rowShort: 'ص',
+          rowWord: 'صف',
+          zoneWord: 'القسم',
+          colWord: 'العمود',
+          cellCategory: 'تصنيف الخلية',
+          walkFromDoor: 'تجوّل من الباب إلى',
+          allVolumes: 'جميع المجلدات',
+          booksInCell: 'الكتب في هذه الخلية',
+          emptyCell: 'لا توجد كتب في هذه الخلية حالياً.',
+          camIso: 'منظور ثلاثي',
+          camTop: 'منظور علوي',
+          camDoor: 'عند الباب',
+          hintControls: 'السحب: تدوير · التمرير: تقريب · النقر على خلية: فحص',
+          roamingPrefix: 'التجوّل من الباب ←',
+          skip: 'تخطي',
+          done: 'إنهاء',
+          paintPrefix: 'وضع تعيين الخلايا:',
+          paintSuffix: '— انقر على أي خلية ثلاثية الأبعاد لتعيينها',
+          addBookTitle: 'إضافة كتاب جديد للفهرس',
+          bookId: 'رقم الكتاب',
+          language: 'لغة الكتاب',
+          bookTitle: 'عنوان الكتاب',
+          bookAuthor: 'اسم المؤلف',
+          category: 'التصنيف',
+          numVolumes: 'عدد المجلدات',
+          volLocations: 'مواقع المجلدات (العمود والصف)',
+          volHint: 'يمكن وضع كل مجلد في نفس الخلية أو في عمود وصف مختلف تماماً.',
+          copyVol1: 'نسخ موقع م1 للجميع',
+          saveAndLocate: 'حفظ الكتاب وعرض موقعه 3D',
+          addCatTitle: 'إضافة تصنيف جديد',
+          catNamePh: 'اسم التصنيف (بالعربية أو الإنجليزية)',
+          addCatBtn: 'إضافة التصنيف',
+          assignCellsTitle: 'تعيين خلايا الرفوف الخشبية للتصنيفات',
+          assignCellsDesc: 'اضغط على "اختيار الخلايا 3D" لأي تصنيف لفتح النموذج ثلاثي الأبعاد وتحديد خلاياه مباشرة.',
+          cellsAssigned: 'خلية معيّنة',
+          selectCells3d: 'اختيار الخلايا 3D',
+          pendingApprovals: 'طلبات التسجيل المعلقة',
+          noPending: 'لا توجد طلبات تسجيل معلقة حالياً.',
+          approve: 'موافقة',
+          reject: 'رفض',
+          registeredMembers: 'الأعضاء المسجلون',
+          statusPending: 'قيد الانتظار',
+          statusApproved: 'معتمد',
+          statusRejected: 'مرفوض',
+          appliedOn: 'تاريخ الطلب',
+          submitBookTitle: 'تسليم / إعارة كتاب',
+          approvedPatron: 'العضو المعتمد',
+          availVolLabel: 'الكتاب والمجلد المتاح',
+          loanDays: 'مدة الإعارة (بالأيام)',
+          issueBtn: 'تأكيد التسليم',
+          activeLoansTitle: 'الإعارات النشطة — استلام الكتب',
+          noActiveLoans: 'لا توجد كتب مُعارة حالياً.',
+          recordIntake: 'تسجيل استلام (إرجاع) الكتاب',
+          intakeHistory: 'سجل الاستلام والإرجاع',
+          resetDemo: 'إعادة ضبط البيانات التجريبية',
+          onTime: 'في الموعد',
+          fineLabel: 'غرامة',
+          dueLabel: 'الاستحقاق',
+          returnedLabel: 'تم الإرجاع',
+          myLoansTitle: 'الكتب المحجوزة والمُعارة لي',
+          noMyLoans: 'لم تقم بحجز أو استعارة أي كتاب بعد. تصفح الفهرس لحجز مجلد!',
+          accountTitle: 'حساب مكتبة',
+          email: 'البريد الإلكتروني',
+          password: 'كلمة المرور',
+          fullName: 'الاسم الكامل',
+          phone: 'رقم الهاتف',
+          demoAccess: 'دخول تجريبي سريع:',
+          demoAdmin: 'دخول المدير',
+          demoPatron: 'دخول عضو معتمد',
+          regNote: 'تتطلب الحسابات الجديدة موافقة المدير قبل تسجيل الدخول.',
+          submitReg: 'إرسال طلب التسجيل',
+          errInvalidLogin: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+          errPendingLogin: 'طلب تسجيلك بانتظار موافقة مدير المكتبة.',
+          errRejectedLogin: 'لم تتم الموافقة على طلب تسجيلك.',
+          zoneN: 'الجدار الشمالي',
+          zoneE: 'الجدار الشرقي',
+          zoneS: 'الجدار الجنوبي',
+          zoneSW: 'الزاوية الجنوبية الغربية'
+        }
+      };
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      }
+
+      // =========================================================
+      // 2. ALL 40 CATEGORIES FROM UPLOADED IMAGE + HERITAGE COLORS
+      // =========================================================
+      const HERITAGE_SWATCHES = ['#67343A', '#9A704F', '#5C4033', '#7A4942', '#8B5A2B', '#4A5D4E', '#6B4423', '#7E354D'];
+
+      const UPLOADED_CATEGORIES = [
+        { id: 'cat-01', name_ar: 'العقيدة', name: 'Creed & Theology (Aqidah)' },
+        { id: 'cat-02', name_ar: 'الفرق والردود', name: 'Sects & Refutations' },
+        { id: 'cat-03', name_ar: 'التفسير', name: 'Quranic Exegesis (Tafsir)' },
+        { id: 'cat-04', name_ar: 'علوم القرآن وأصول التفسير', name: 'Quranic Sciences & Principles of Tafsir' },
+        { id: 'cat-05', name_ar: 'التجويد والقراءات', name: 'Tajweed & Qiraat' },
+        { id: 'cat-06', name_ar: 'كتب السنة', name: 'Books of Sunnah (Hadith)' },
+        { id: 'cat-07', name_ar: 'شروح الحديث', name: 'Hadith Commentaries' },
+        { id: 'cat-08', name_ar: 'التخريج والأطراف', name: 'Hadith Attribution & Indexing (Takhrij)' },
+        { id: 'cat-09', name_ar: 'العلل والسؤلات الحديثية', name: 'Hadith Defects & Inquiries (Ilal)' },
+        { id: 'cat-10', name_ar: 'علوم الحديث', name: 'Hadith Sciences (Mustalah)' },
+        { id: 'cat-11', name_ar: 'أصول الفقه', name: 'Principles of Jurisprudence (Usul al-Fiqh)' },
+        { id: 'cat-12', name_ar: 'علوم الفقه والقواعد الفقهية', name: 'Legal Maxims & Fiqh Sciences' },
+        { id: 'cat-13', name_ar: 'المنطق', name: 'Logic (Mantiq)' },
+        { id: 'cat-14', name_ar: 'الفقه الحنفي', name: 'Hanafi Jurisprudence' },
+        { id: 'cat-15', name_ar: 'الفقه المالكي', name: 'Maliki Jurisprudence' },
+        { id: 'cat-16', name_ar: 'الفقه الشافعي', name: 'Shafii Jurisprudence' },
+        { id: 'cat-17', name_ar: 'الفقه الحنبلي', name: 'Hanbali Jurisprudence' },
+        { id: 'cat-18', name_ar: 'الفقه العام', name: 'General Jurisprudence (Fiqh)' },
+        { id: 'cat-19', name_ar: 'مسائل فقهية', name: 'Jurisprudential Issues' },
+        { id: 'cat-20', name_ar: 'السياسة الشرعية والقضاء', name: 'Islamic Governance & Judiciary' },
+        { id: 'cat-21', name_ar: 'الفرائض والوصايا', name: 'Inheritance & Wills (Faraid)' },
+        { id: 'cat-22', name_ar: 'الفتاوى', name: 'Legal Verdicts (Fatawa)' },
+        { id: 'cat-23', name_ar: 'الرقائق والآداب والأذكار', name: 'Spirituality, Etiquette & Remembrances' },
+        { id: 'cat-24', name_ar: 'السيرة النبوية', name: 'Prophetic Biography (Seerah)' },
+        { id: 'cat-25', name_ar: 'التاريخ', name: 'History' },
+        { id: 'cat-26', name_ar: 'التراجم والطبقات', name: 'Biographies & Generations (Tarajim)' },
+        { id: 'cat-27', name_ar: 'الأنساب', name: 'Genealogy (Ansab)' },
+        { id: 'cat-28', name_ar: 'البلدان والرحلات', name: 'Geography & Travels' },
+        { id: 'cat-29', name_ar: 'كتب اللغة', name: 'Arabic Language Books' },
+        { id: 'cat-30', name_ar: 'الغريب والمعاجم', name: 'Lexicons & Rare Words' },
+        { id: 'cat-31', name_ar: 'النحو والصرف', name: 'Grammar & Morphology (Nahw & Sarf)' },
+        { id: 'cat-32', name_ar: 'الأدب', name: 'Literature (Adab)' },
+        { id: 'cat-33', name_ar: 'العروض والقوافي', name: 'Prosody & Rhyme (Arud)' },
+        { id: 'cat-34', name_ar: 'الشعر ودواوينه', name: 'Poetry & Anthologies' },
+        { id: 'cat-35', name_ar: 'البلاغة', name: 'Rhetoric (Balaghah)' },
+        { id: 'cat-36', name_ar: 'الجوامع', name: 'Encyclopedias & Compendia' },
+        { id: 'cat-37', name_ar: 'فهارس الكتب والأدلة', name: 'Book Catalogs & Indexes' },
+        { id: 'cat-38', name_ar: 'الطب', name: 'Medicine (Tibb)' },
+        { id: 'cat-39', name_ar: 'كتب عامة', name: 'General Books' },
+        { id: 'cat-40', name_ar: 'علوم أخرى', name: 'Other Sciences' }
+      ].map((c, idx) => ({ ...c, color: HERITAGE_SWATCHES[idx % HERITAGE_SWATCHES.length] }));
+
+      // =========================================================
+      // 3. EXACT 23-COLUMN FLUSH BLUEPRINT & ROOM GEOMETRY
+      // =========================================================
+      const ROWS_PER_COL = 6;
+      const COL_WIDTH = 1.12;
+      const COL_DEPTH = 0.42;
+      const ROW_HEIGHT = 0.40;
+      const BASE_HEIGHT = 0.14;
+      const COL_PITCH = COL_WIDTH;
+
+      const ROOM = (() => {
+        const northWallZ = -4.81;
+        const northStartX = -3.80;
+        const northLeftEdge = northStartX - COL_WIDTH / 2;
+        const northRightEdge = northStartX + 8 * COL_PITCH + COL_WIDTH / 2;
+        const eastWallX = northRightEdge + COL_DEPTH;
+        const eastStartZ = northWallZ + COL_DEPTH + COL_WIDTH / 2;
+        const eastBottomEdge = eastStartZ + 5 * COL_PITCH + COL_WIDTH / 2;
+        const southWallZ = eastBottomEdge + COL_DEPTH;
+        const southStartX = northStartX;
+        const southLeftEdge = southStartX - COL_WIDTH / 2;
+        const southRightEdge = southStartX + 5 * COL_PITCH + COL_WIDTH / 2;
+
+        const swAngle = Math.PI / 6;
+        const swUx = -Math.cos(swAngle), swUz = -Math.sin(swAngle);
+        const swNx = Math.sin(swAngle), swNz = -Math.cos(swAngle);
+        const swMiter = COL_DEPTH * Math.tan(swAngle / 2);
+        const swTotalLen = swMiter + 2 * COL_WIDTH;
+        const westWallX = southLeftEdge + swUx * swTotalLen;
+        const swEndZ = southWallZ + swUz * swTotalLen;
+        const doorCenterX = (westWallX + northLeftEdge) / 2;
+
+        return {
+          northWallZ, northStartX, northLeftEdge, northRightEdge,
+          eastWallX, eastStartZ, eastBottomEdge,
+          southWallZ, southStartX, southLeftEdge, southRightEdge,
+          swAngle, swUx, swUz, swNx, swNz, swMiter, swTotalLen,
+          westWallX, swEndZ, doorCenterX
+        };
+      })();
+
+      function buildBlueprintShelves() {
+        const shelves = [];
+        const northZ = ROOM.northWallZ + COL_DEPTH / 2;
+        for (let i = 0; i < 9; i++) {
+          shelves.push({ shelf_id: `N-0${i + 1}`, zone: 'N', pos_x: +(ROOM.northStartX + i * COL_PITCH).toFixed(3), pos_y: 0, pos_z: +northZ.toFixed(3), rotation_y: 0, rows_count: ROWS_PER_COL });
+        }
+        const eastX = ROOM.eastWallX - COL_DEPTH / 2;
+        for (let i = 0; i < 6; i++) {
+          shelves.push({ shelf_id: `E-0${i + 1}`, zone: 'E', pos_x: +eastX.toFixed(3), pos_y: 0, pos_z: +(ROOM.eastStartZ + i * COL_PITCH).toFixed(3), rotation_y: -Math.PI / 2, rows_count: ROWS_PER_COL });
+        }
+        const southZ = ROOM.southWallZ - COL_DEPTH / 2;
+        for (let i = 0; i < 6; i++) {
+          shelves.push({ shelf_id: `S-0${i + 1}`, zone: 'S', pos_x: +(ROOM.southStartX + i * COL_PITCH).toFixed(3), pos_y: 0, pos_z: +southZ.toFixed(3), rotation_y: Math.PI, rows_count: ROWS_PER_COL });
+        }
+        [{ id: 'SW-01', dist: ROOM.swMiter + COL_WIDTH * 1.5 }, { id: 'SW-02', dist: ROOM.swMiter + COL_WIDTH * 0.5 }].forEach(item => {
+          const cx = ROOM.southLeftEdge + ROOM.swUx * item.dist + ROOM.swNx * (COL_DEPTH / 2);
+          const cz = ROOM.southWallZ + ROOM.swUz * item.dist + ROOM.swNz * (COL_DEPTH / 2);
+          shelves.push({ shelf_id: item.id, zone: 'SW', pos_x: +cx.toFixed(3), pos_y: 0, pos_z: +cz.toFixed(3), rotation_y: +(Math.PI - ROOM.swAngle).toFixed(4), rows_count: ROWS_PER_COL });
+        });
+        return shelves;
+      }
+      const SHELVES = buildBlueprintShelves();
+
+      function zoneLabel(z) {
+        return z === 'N' ? t('zoneN') : z === 'E' ? t('zoneE') : z === 'S' ? t('zoneS') : t('zoneSW');
+      }
+
+      // =========================================================
+      // 4. DATA STORE (WITH 40 UPLOADED CATEGORIES)
+      // =========================================================
+      const STORAGE_KEY = 'makthaba_full_v3';
+
+      function defaultSeedData() {
+        const categories = UPLOADED_CATEGORIES.map(c => ({ ...c }));
+        const cellCategories = {};
+        // Map sample shelf zones to core categories
+        for (let r = 1; r <= 6; r++) {
+          ['N-01', 'N-02'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-01'; }); // العقيدة
+          ['N-03', 'N-04'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-03'; }); // التفسير
+          ['N-05', 'N-06', 'N-07'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-06'; }); // كتب السنة
+          ['N-08', 'N-09'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-07'; }); // شروح الحديث
+          ['E-01', 'E-02'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-11'; }); // أصول الفقه
+          ['E-03', 'E-04'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-16'; }); // الفقه الشافعي
+          ['E-05', 'E-06'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-23'; }); // الرقائق والآداب
+          ['S-01', 'S-02'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-24'; }); // السيرة النبوية
+          ['S-03', 'S-04'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-25'; }); // التاريخ
+          ['S-05', 'S-06'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-31'; }); // النحو والصرف
+          ['SW-01'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-32'; }); // الأدب
+          ['SW-02'].forEach(s => { cellCategories[`${s}::${r}`] = 'cat-38'; }); // الطب
+        }
+
+        const books = [
+          {
+            book_id: 'MK-1001',
+            title: 'تفسير القرآن العظيم (Tafsir Ibn Kathir)',
+            author: 'ابن كثير / Ibn Kathir',
+            language: 'Arabic',
+            category_id: 'cat-03',
+            volumes: [
+              { vol_no: 1, shelf_id: 'N-03', row: 4, status: 'available' },
+              { vol_no: 2, shelf_id: 'N-03', row: 5, status: 'available' },
+              { vol_no: 3, shelf_id: 'N-04', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1002',
+            title: 'صحيح البخاري (Sahih al-Bukhari)',
+            author: 'الإمام البخاري / Imam al-Bukhari',
+            language: 'Arabic',
+            category_id: 'cat-06',
+            volumes: [
+              { vol_no: 1, shelf_id: 'N-05', row: 4, status: 'available' },
+              { vol_no: 2, shelf_id: 'N-06', row: 4, status: 'checked_out' }
+            ]
+          },
+          {
+            book_id: 'MK-1003',
+            title: 'فتح الباري شرح صحيح البخاري (Fath al-Bari)',
+            author: 'ابن حجر العسقلاني / Ibn Hajar al-Asqalani',
+            language: 'Arabic',
+            category_id: 'cat-07',
+            volumes: [
+              { vol_no: 1, shelf_id: 'N-08', row: 3, status: 'available' },
+              { vol_no: 2, shelf_id: 'N-09', row: 3, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1004',
+            title: 'شرح العقيدة الطحاوية (Sharh al-Aqidah al-Tahawiyyah)',
+            author: 'ابن أبي العز الحنفي / Ibn Abi al-Izz',
+            language: 'Arabic',
+            category_id: 'cat-01',
+            volumes: [
+              { vol_no: 1, shelf_id: 'N-01', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1005',
+            title: 'المجموع شرح المهذب (Al-Majmu)',
+            author: 'الإمام النووي / Imam al-Nawawi',
+            language: 'Arabic',
+            category_id: 'cat-16',
+            volumes: [
+              { vol_no: 1, shelf_id: 'E-03', row: 4, status: 'available' },
+              { vol_no: 2, shelf_id: 'E-04', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1006',
+            title: 'الرسالة في أصول الفقه (Al-Risala)',
+            author: 'الإمام الشافعي / Imam al-Shafii',
+            language: 'Arabic',
+            category_id: 'cat-11',
+            volumes: [
+              { vol_no: 1, shelf_id: 'E-01', row: 3, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1007',
+            title: 'إحياء علوم الدين (Ihya Ulum al-Din)',
+            author: 'أبو حامد الغزالي / Al-Ghazali',
+            language: 'Arabic',
+            category_id: 'cat-23',
+            volumes: [
+              { vol_no: 1, shelf_id: 'E-05', row: 3, status: 'available' },
+              { vol_no: 2, shelf_id: 'E-06', row: 3, status: 'checked_out' }
+            ]
+          },
+          {
+            book_id: 'MK-1008',
+            title: 'الرحيق المختوم (The Sealed Nectar)',
+            author: 'صفي الرحمن المباركفوري / Al-Mubarakpuri',
+            language: 'Arabic',
+            category_id: 'cat-24',
+            volumes: [
+              { vol_no: 1, shelf_id: 'S-01', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1009',
+            title: 'مقدمة ابن خلدون (Al-Muqaddimah)',
+            author: 'ابن خلدون / Ibn Khaldun',
+            language: 'Arabic',
+            category_id: 'cat-25',
+            volumes: [
+              { vol_no: 1, shelf_id: 'S-03', row: 3, status: 'available' },
+              { vol_no: 2, shelf_id: 'S-04', row: 3, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1010',
+            title: 'ألفية ابن مالك وشرح ابن عقيل (Alfiyyah)',
+            author: 'ابن عقيل / Ibn Aqil',
+            language: 'Arabic',
+            category_id: 'cat-31',
+            volumes: [
+              { vol_no: 1, shelf_id: 'S-05', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1011',
+            title: 'البيان والتبيين (Al-Bayan wa al-Tabyin)',
+            author: 'الجاحظ / Al-Jahiz',
+            language: 'Arabic',
+            category_id: 'cat-32',
+            volumes: [
+              { vol_no: 1, shelf_id: 'SW-01', row: 4, status: 'available' }
+            ]
+          },
+          {
+            book_id: 'MK-1012',
+            title: 'القانون في الطب (The Canon of Medicine)',
+            author: 'ابن سينا / Ibn Sina',
+            language: 'Arabic',
+            category_id: 'cat-38',
+            volumes: [
+              { vol_no: 1, shelf_id: 'SW-02', row: 3, status: 'available' }
+            ]
+          }
+        ];
+
+        const patrons = [
+          { id: 'PAT-001', name: 'Aarav Nair', email: 'aarav@makthaba.app', phone: '9847011223', password: 'demo', status: 'approved', registered_at: '2026-11-18' },
+          { id: 'PAT-002', name: 'Zaid Al-Mansoor', email: 'zaid@makthaba.app', phone: '9847044556', password: 'demo', status: 'approved', registered_at: '2026-11-24' },
+          { id: 'PAT-003', name: 'Fathima Shah', email: 'fathima@mail.com', phone: '9847077332', password: 'demo', status: 'pending', registered_at: '2026-12-07' },
+          { id: 'PAT-004', name: 'Omar Farooq', email: 'omar@mail.com', phone: '9847099881', password: 'demo', status: 'pending', registered_at: '2026-12-08' }
+        ];
+
+        const loans = [
+          { loan_id: 'LN-501', book_id: 'MK-1002', vol_no: 2, patron_id: 'PAT-001', checkout_date: '2026-11-20', due_date: '2026-12-04', return_date: null, fine: 0 },
+          { loan_id: 'LN-502', book_id: 'MK-1007', vol_no: 2, patron_id: 'PAT-002', checkout_date: '2026-12-01', due_date: '2026-12-15', return_date: null, fine: 0 }
+        ];
+
+        return { categories, cellCategories, books, patrons, loans };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.books) && Array.isArray(p.categories)) return p;
+          }
+        } catch (e) {}
+        return defaultSeedData();
+      }
+
+      let db = loadStore();
+      function saveStore() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+      }
+
+      // =========================================================
+      // 5. APPLICATION STATE
+      // =========================================================
+      const state = {
+        lang: 'en',
+        viewMode: 'portal',
+        role: 'patron',
+        currentUser: { id: 'PAT-001', name: 'Aarav Nair', email: 'aarav@makthaba.app', role: 'patron' },
+        activeTab: 'catalog',
+        search: '',
+        filterCategory: 'ALL',
+        filterAuthor: 'ALL',
+        filterLanguage: 'ALL',
+        availableOnly: false,
+        showAllCats: false,
+        selectedCellKey: null,
+        selectedBookId: null,
+        selectedVolNo: null,
+        hoveredCellKey: null,
+        dimOthers: true,
+        showCategoryOverlay: false,
+        paintCategoryId: null,
+        draftVolumesCount: 1
+      };
+
+      function cellKey(s, r) { return `${s}::${r}`; }
+      function getCategory(id) { return db.categories.find(c => c.id === id) || { id: '', name: 'General', name_ar: 'عام', color: '#9A704F' }; }
+      function catDisplayName(c) { return (state.lang === 'ar' && c.name_ar) ? c.name_ar : c.name; }
+      function getPatron(id) { return db.patrons.find(p => p.id === id); }
+      function getBook(id) { return db.books.find(b => b.book_id === id); }
+      function getVolumesInCell(shelfId, row) {
+        const out = [];
+        db.books.forEach(b => b.volumes.forEach(v => {
+          if (v.shelf_id === shelfId && Number(v.row) === Number(row)) out.push({ book: b, vol: v });
+        }));
+        return out;
+      }
+      function todayISO() { return new Date().toISOString().slice(0, 10); }
+      function addDaysISO(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+      function calcFine(dueStr, retStr) {
+        const diff = Math.floor((new Date((retStr || todayISO()) + 'T00:00:00') - new Date(dueStr + 'T00:00:00')) / 86400000);
+        return diff > 0 ? diff * 5 : 0;
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._id);
+        showToast._id = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // =========================================================
+      // 6. THREE.JS REALISTIC WOOD-GRAIN TEXTURES & 3D ROOM
+      // =========================================================
+      function createWoodTexture(baseHex, grainHex, darkHex, vertical = false, repeatX = 1, repeatY = 1) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Soft wood grain streaks
+        for (let i = 0; i < 160; i++) {
+          const pos = Math.random() * 512;
+          const thickness = 1 + Math.random() * 4.5;
+          ctx.strokeStyle = i % 3 === 0 ? darkHex : grainHex;
+          ctx.globalAlpha = 0.14 + Math.random() * 0.22;
+          ctx.lineWidth = thickness;
+          ctx.beginPath();
+          if (vertical) {
+            ctx.moveTo(pos, 0);
+            for (let y = 0; y <= 512; y += 64) {
+              ctx.lineTo(pos + Math.sin(y * 0.02 + i) * 5, y);
+            }
+          } else {
+            ctx.moveTo(0, pos);
+            for (let x = 0; x <= 512; x += 64) {
+              ctx.lineTo(x, pos + Math.sin(x * 0.02 + i) * 5);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Subtle organic wood knots
+        ctx.globalAlpha = 0.16;
+        for (let k = 0; k < 5; k++) {
+          const kx = Math.random() * 512, ky = Math.random() * 512;
+          const rx = vertical ? 6 + Math.random() * 8 : 22 + Math.random() * 24;
+          const ry = vertical ? 22 + Math.random() * 24 : 6 + Math.random() * 8;
+          ctx.strokeStyle = darkHex;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(kx, ky, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Warm varnish sheen gradient
+        ctx.globalAlpha = 0.08;
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#EDE2CF');
+        grad.addColorStop(0.5, 'transparent');
+        grad.addColorStop(1, '#1a120e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createParquetFloorTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#B89B74';
+        ctx.fillRect(0, 0, 512, 512);
+
+        const plankH = 64, plankW = 128;
+        const tones = ['#C4A77D', '#B69469', '#AA875B', '#CEB48E'];
+        for (let y = 0; y < 512; y += plankH) {
+          const offset = ((y / plankH) % 2) * (plankW / 2);
+          for (let x = -plankW; x < 512 + plankW; x += plankW) {
+            ctx.fillStyle = tones[(Math.abs(x + y) / 64) % tones.length | 0];
+            ctx.fillRect(x + offset, y, plankW - 2, plankH - 2);
+            ctx.strokeStyle = 'rgba(48, 38, 34, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + offset, y, plankW - 2, plankH - 2);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 3);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const canvas = document.getElementById('three-canvas');
+      const viewerSection = document.getElementById('viewer-3d-section');
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 120);
+
+      // Warm heritage library lighting
+      scene.add(new THREE.AmbientLight(0xF6EFE2, 0.72));
+      scene.add(new THREE.HemisphereLight(0xFFF6E6, 0x302622, 0.45));
+      const dirLight = new THREE.DirectionalLight(0xFFF3DC, 0.95);
+      dirLight.position.set(8, 16, 10);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.left = -14; dirLight.shadow.camera.right = 14;
+      dirLight.shadow.camera.top = 14; dirLight.shadow.camera.bottom = -14;
+      scene.add(dirLight);
+      const warmFill = new THREE.DirectionalLight(0xD4BE9D, 0.35);
+      warmFill.position.set(-10, 8, -8);
+      scene.add(warmFill);
+
+      // Wood & Floor Textures
+      const walnutGrainTex = createWoodTexture('#5E3F2C', '#8C6245', '#2B1B14', true, 1, 1);
+      const tobaccoPlankTex = createWoodTexture('#8E6241', '#B58963', '#4A2F1D', false, 1, 1);
+      const backWoodTex = createWoodTexture('#462E22', '#6E4A35', '#231610', true, 1, 1);
+      const parquetTex = createParquetFloorTexture();
+
+      // Outer dark walnut base surround
+      const floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(26, 18),
+        new THREE.MeshStandardMaterial({ color: 0x241C19, roughness: 0.95 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.set(0.4, -0.02, -0.7);
+      scene.add(floorMesh);
+
+      // Room Interior Parquet Hardwood Floor
+      const roomShape = new THREE.Shape();
+      roomShape.moveTo(ROOM.westWallX, -ROOM.northWallZ);
+      roomShape.lineTo(ROOM.eastWallX, -ROOM.northWallZ);
+      roomShape.lineTo(ROOM.eastWallX, -ROOM.southWallZ);
+      roomShape.lineTo(ROOM.southLeftEdge, -ROOM.southWallZ);
+      roomShape.lineTo(ROOM.westWallX, -ROOM.swEndZ);
+      roomShape.closePath();
+
+      const roomFloorMesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(roomShape),
+        new THREE.MeshStandardMaterial({ map: parquetTex, roughness: 0.65, metalness: 0.06 })
+      );
+      roomFloorMesh.rotation.x = -Math.PI / 2;
+      roomFloorMesh.position.y = 0.004;
+      roomFloorMesh.receiveShadow = true;
+      scene.add(roomFloorMesh);
+
+      function makeLabelSprite(text, bg, fg, scaleX = 2.4, scaleY = 0.62) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 140;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bg;
+        const r = 28;
+        ctx.beginPath();
+        ctx.moveTo(r, 10); ctx.lineTo(c.width - r, 10);
+        ctx.quadraticCurveTo(c.width - 10, 10, c.width - 10, r);
+        ctx.lineTo(c.width - 10, c.height - r);
+        ctx.quadraticCurveTo(c.width - 10, c.height - 10, c.width - r, c.height - 10);
+        ctx.lineTo(r, c.height - 10);
+        ctx.quadraticCurveTo(10, c.height - 10, 10, c.height - r);
+        ctx.lineTo(10, r);
+        ctx.quadraticCurveTo(10, 10, r, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(212, 190, 157, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.font = '700 48px "Noto Kufi Arabic", "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+        sprite.scale.set(scaleX, scaleY, 1);
+        return sprite;
+      }
+
+      // Warm Parchment Plaster Walls with Walnut Crown & Baseboard Trim
+      const wallsGroup = new THREE.Group();
+      const WALL_H = 2.74, WALL_T = 0.18, halfT = WALL_T / 2;
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xD9C6A8, roughness: 0.88, metalness: 0.02 });
+      const wallTrimMat = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.55, metalness: 0.08 });
+
+      function addWallSegment(x1, z1, x2, z2, height = WALL_H, yOffset = 0) {
+        const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+        if (len < 0.02) return;
+        const seg = new THREE.Group();
+        seg.position.set((x1 + x2) / 2, yOffset, (z1 + z2) / 2);
+        seg.rotation.y = -Math.atan2(dz, dx);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.4, height, WALL_T), wallMat);
+        body.position.y = height / 2;
+        body.castShadow = true; body.receiveShadow = true;
+        seg.add(body);
+        if (yOffset === 0 && height === WALL_H) {
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.45, 0.08, WALL_T + 0.05), wallTrimMat);
+          cap.position.y = height + 0.04;
+          const baseboard = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.44, 0.14, WALL_T + 0.04), wallTrimMat);
+          baseboard.position.y = 0.07;
+          seg.add(cap, baseboard);
+        }
+        wallsGroup.add(seg);
+      }
+
+      const doorWidth = 1.44;
+      const doorLeftX = ROOM.doorCenterX - doorWidth / 2;
+      const doorRightX = ROOM.doorCenterX + doorWidth / 2;
+
+      addWallSegment(ROOM.westWallX - halfT, ROOM.northWallZ - halfT, doorLeftX, ROOM.northWallZ - halfT);
+      addWallSegment(doorRightX, ROOM.northWallZ - halfT, ROOM.eastWallX + halfT, ROOM.northWallZ - halfT);
+      addWallSegment(doorLeftX, ROOM.northWallZ - halfT, doorRightX, ROOM.northWallZ - halfT, 0.34, 2.40);
+      addWallSegment(ROOM.eastWallX + halfT, ROOM.northWallZ - halfT, ROOM.eastWallX + halfT, ROOM.southWallZ + halfT);
+      addWallSegment(ROOM.southLeftEdge, ROOM.southWallZ + halfT, ROOM.eastWallX + halfT, ROOM.southWallZ + halfT);
+      addWallSegment(ROOM.southLeftEdge - ROOM.swNx * halfT, ROOM.southWallZ - ROOM.swNz * halfT, ROOM.westWallX - ROOM.swNx * halfT, ROOM.swEndZ - ROOM.swNz * halfT);
+      addWallSegment(ROOM.westWallX - halfT, ROOM.swEndZ, ROOM.westWallX - halfT, ROOM.northWallZ - halfT);
+
+      const nePillar = new THREE.Mesh(new THREE.BoxGeometry(COL_DEPTH, WALL_H, COL_DEPTH), wallMat);
+      nePillar.position.set(ROOM.eastWallX - COL_DEPTH / 2, WALL_H / 2, ROOM.northWallZ + COL_DEPTH / 2);
+      wallsGroup.add(nePillar);
+      scene.add(wallsGroup);
+
+      // Heritage Wooden Entrance Door + Oxblood Welcome Carpet
+      const doorGroup = new THREE.Group();
+      doorGroup.position.set(ROOM.doorCenterX, 0, ROOM.northWallZ);
+      const matMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(doorWidth - 0.06, 0.03, 1.25),
+        new THREE.MeshStandardMaterial({ color: 0x67343A, roughness: 0.85 })
+      );
+      matMesh.position.set(0, 0.02, 0.60);
+      doorGroup.add(matMesh);
+
+      const doorFrameMat = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.45, metalness: 0.08 });
+      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.42, 0.25), doorFrameMat);
+      postL.position.set(-doorWidth / 2 + 0.05, 1.21, -halfT);
+      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.42, 0.25), doorFrameMat);
+      postR.position.set(doorWidth / 2 - 0.05, 1.21, -halfT);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.08, 0.14, 0.28), doorFrameMat);
+      lintel.position.set(0, 2.40, -halfT);
+      doorGroup.add(postL, postR, lintel);
+
+      const doorLeafPivot = new THREE.Group();
+      doorLeafPivot.position.set(-doorWidth / 2 + 0.10, 0, 0.02);
+      doorLeafPivot.rotation.y = -0.58;
+      const doorLeaf = new THREE.Mesh(
+        new THREE.BoxGeometry(doorWidth - 0.22, 2.34, 0.07),
+        new THREE.MeshStandardMaterial({ map: tobaccoPlankTex, roughness: 0.45, metalness: 0.08 })
+      );
+      doorLeaf.position.set((doorWidth - 0.22) / 2, 1.17, 0);
+      doorLeafPivot.add(doorLeaf);
+      doorGroup.add(doorLeafPivot);
+
+      const doorLabel = makeLabelSprite('DOOR / الباب', 'rgba(103, 52, 58, 0.94)', '#EDE2CF', 2.35, 0.60);
+      doorLabel.position.set(0, 3.12, 0.05);
+      doorGroup.add(doorLabel);
+      scene.add(doorGroup);
+
+      [
+        { text: 'N-01 – N-09', pos: [0.7, 3.25, -5.35] },
+        { text: 'E-01 – E-06', pos: [7.05, 3.25, -0.75] },
+        { text: 'S-01 – S-06', pos: [-1.0, 3.25, 3.35] },
+        { text: 'SW-01 – SW-02', pos: [-6.15, 3.25, 2.55] }
+      ].forEach(zl => {
+        const sp = makeLabelSprite(zl.text, 'rgba(48, 38, 34, 0.90)', '#EDE2CF', 2.2, 0.55);
+        sp.position.set(...zl.pos);
+        scene.add(sp);
+      });
+
+      // 23 Real-Wood Textured Flush Columns x 6 Rows = 138 Cells
+      const cellMeshes = [];
+      const cellRegistry = new Map();
+      const shelfFrames = [];
+      const totalShelfHeight = BASE_HEIGHT + ROWS_PER_COL * ROW_HEIGHT + 0.08;
+
+      const sideWoodMatBase = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.52, metalness: 0.06, transparent: true, opacity: 1 });
+      const plankWoodMatBase = new THREE.MeshStandardMaterial({ map: tobaccoPlankTex, roughness: 0.48, metalness: 0.06, transparent: true, opacity: 1 });
+      const backWoodMatBase = new THREE.MeshStandardMaterial({ map: backWoodTex, roughness: 0.68, metalness: 0.04, transparent: true, opacity: 1 });
+
+      SHELVES.forEach(shelf => {
+        const group = new THREE.Group();
+        group.position.set(shelf.pos_x, shelf.pos_y, shelf.pos_z);
+        group.rotation.y = shelf.rotation_y;
+
+        const sMat = sideWoodMatBase.clone();
+        const pMat = plankWoodMatBase.clone();
+        const bMat = backWoodMatBase.clone();
+        shelfFrames.push({ shelfId: shelf.shelf_id, mats: [sMat, pMat, bMat] });
+
+        // Solid Walnut Base Plinth
+        const base = new THREE.Mesh(new THREE.BoxGeometry(COL_WIDTH, BASE_HEIGHT, COL_DEPTH), sMat);
+        base.position.y = BASE_HEIGHT / 2;
+        base.castShadow = true; base.receiveShadow = true;
+        group.add(base);
+
+        // Walnut Side Uprights
+        const sideGeo = new THREE.BoxGeometry(0.055, totalShelfHeight, COL_DEPTH);
+        const lSide = new THREE.Mesh(sideGeo, sMat); lSide.position.set(-COL_WIDTH / 2 + 0.027, totalShelfHeight / 2, 0);
+        const rSide = new THREE.Mesh(sideGeo, sMat); rSide.position.set(COL_WIDTH / 2 - 0.027, totalShelfHeight / 2, 0);
+        lSide.castShadow = true; rSide.castShadow = true;
+        group.add(lSide, rSide);
+
+        // Dark Walnut Back Panel
+        const backPanel = new THREE.Mesh(new THREE.BoxGeometry(COL_WIDTH, totalShelfHeight, 0.04), bMat);
+        backPanel.position.set(0, totalShelfHeight / 2, -COL_DEPTH / 2 + 0.02);
+        group.add(backPanel);
+
+        // Tobacco-Grained Horizontal Wood Shelves + Top Crown Molding
+        const plankGeo = new THREE.BoxGeometry(COL_WIDTH - 0.04, 0.038, COL_DEPTH - 0.01);
+        for (let r = 0; r <= ROWS_PER_COL; r++) {
+          const plank = new THREE.Mesh(plankGeo, pMat);
+          plank.position.set(0, BASE_HEIGHT + r * ROW_HEIGHT, 0.01);
+          plank.receiveShadow = true;
+          group.add(plank);
+        }
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(COL_WIDTH + 0.02, 0.06, COL_DEPTH + 0.04), sMat);
+        crown.position.set(0, totalShelfHeight + 0.02, 0.01);
+        group.add(crown);
+
+        const idTag = makeLabelSprite(shelf.shelf_id, 'rgba(48, 38, 34, 0.92)', '#EDE2CF', 0.68, 0.26);
+        idTag.position.set(0, totalShelfHeight + 0.24, 0);
+        group.add(idTag);
+
+        for (let row = 1; row <= ROWS_PER_COL; row++) {
+          const cellY = BASE_HEIGHT + (row - 0.5) * ROW_HEIGHT;
+          const cellMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(COL_WIDTH - 0.11, ROW_HEIGHT - 0.06, COL_DEPTH - 0.08),
+            new THREE.MeshStandardMaterial({ color: 0xD4BE9D, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.6, transparent: true, opacity: 0.14 })
+          );
+          cellMesh.position.set(0, cellY, 0.02);
+          cellMesh.userData = { shelfId: shelf.shelf_id, zone: shelf.zone, row, key: cellKey(shelf.shelf_id, row) };
+          group.add(cellMesh);
+          cellMeshes.push(cellMesh);
+
+          const booksGroup = new THREE.Group();
+          booksGroup.position.set(0, BASE_HEIGHT + (row - 1) * ROW_HEIGHT + 0.02, 0.03);
+          group.add(booksGroup);
+
+          group.updateMatrixWorld(true);
+          const worldCenter = new THREE.Vector3();
+          cellMesh.getWorldPosition(worldCenter);
+          cellRegistry.set(cellKey(shelf.shelf_id, row), { cellMesh, booksGroup, shelf, row, worldCenter });
+        }
+        scene.add(group);
+      });
+
+      // Target Beacon (Oxblood & Gold) & Door-to-Shelf Roaming Guide
+      const beaconGroup = new THREE.Group();
+      const beaconRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 12, 32), new THREE.MeshBasicMaterial({ color: 0xD4BE9D }));
+      beaconRing.rotation.x = Math.PI / 2;
+      const beaconPin = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: 0x67343A, emissive: 0x9A704F, emissiveIntensity: 0.85 }));
+      beaconPin.position.y = 0.55;
+      beaconGroup.add(beaconRing, beaconPin);
+      beaconGroup.visible = false;
+      scene.add(beaconGroup);
+
+      const pathGroup = new THREE.Group();
+      scene.add(pathGroup);
+      const guideOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.20, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0x67343A, emissive: 0xD4BE9D, emissiveIntensity: 0.7 })
+      );
+      guideOrb.visible = false;
+      scene.add(guideOrb);
+
+      const roam = { active: false, curve: null, progress: 0, duration: 3.0, targetEntry: null, lastTime: 0 };
+
+      function clearWalkPath() {
+        while (pathGroup.children.length > 0) {
+          const obj = pathGroup.children.pop();
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) obj.material.dispose();
+        }
+        guideOrb.visible = false;
+        roam.active = false;
+        document.getElementById('roam-banner').classList.add('hidden');
+      }
+
+      function buildWalkCurveToShelf(entry) {
+        const s = entry.shelf;
+        const start = new THREE.Vector3(ROOM.doorCenterX, 0.08, ROOM.northWallZ + 0.55);
+        const stepIn = new THREE.Vector3(ROOM.doorCenterX, 0.08, -3.15);
+        const standX = s.pos_x + Math.sin(s.rotation_y) * 1.35;
+        const standZ = s.pos_z + Math.cos(s.rotation_y) * 1.35;
+        const end = new THREE.Vector3(standX, 0.08, standZ);
+
+        const pts = [start, stepIn];
+        if (s.zone === 'N') pts.push(new THREE.Vector3(Math.max(-4.5, standX - 0.8), 0.08, -3.15));
+        else if (s.zone === 'E') { pts.push(new THREE.Vector3(-1.2, 0.08, -2.5)); pts.push(new THREE.Vector3(standX - 0.6, 0.08, Math.min(standZ, -0.5))); }
+        else if (s.zone === 'S') { pts.push(new THREE.Vector3(-2.8, 0.08, -1.2)); pts.push(new THREE.Vector3(standX, 0.08, 0.55)); }
+        else pts.push(new THREE.Vector3(-4.2, 0.08, -1.2));
+        pts.push(end);
+        return new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.45);
+      }
+
+      function startRoamFromDoor(entry, label) {
+        clearWalkPath();
+        const curve = buildWalkCurveToShelf(entry);
+        pathGroup.add(new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 64, 0.075, 8, false),
+          new THREE.MeshStandardMaterial({ color: 0x67343A, emissive: 0x67343A, emissiveIntensity: 0.6, transparent: true, opacity: 0.92 })
+        ));
+        const dotGeo = new THREE.SphereGeometry(0.10, 12, 12);
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xEDE2CF });
+        for (let i = 1; i <= 10; i++) {
+          const p = curve.getPoint(i / 11);
+          const d = new THREE.Mesh(dotGeo, dotMat);
+          d.position.set(p.x, 0.11, p.z);
+          pathGroup.add(d);
+        }
+        const endPt = curve.getPoint(1);
+        const destRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 28), new THREE.MeshBasicMaterial({ color: 0x67343A, side: THREE.DoubleSide }));
+        destRing.rotation.x = -Math.PI / 2;
+        destRing.position.set(endPt.x, 0.05, endPt.z);
+        pathGroup.add(destRing);
+
+        roam.active = true; roam.curve = curve; roam.progress = 0; roam.targetEntry = entry; roam.lastTime = performance.now();
+        guideOrb.visible = true;
+        document.getElementById('roam-text').textContent = `${t('roamingPrefix')} ${entry.shelf.shelf_id} · ${t('rowWord')} ${entry.row}${label ? ' (' + label + ')' : ''}`;
+        document.getElementById('roam-banner').classList.remove('hidden');
+      }
+
+      function finishRoamAndFocus() {
+        const entry = roam.targetEntry;
+        roam.active = false;
+        guideOrb.visible = false;
+        document.getElementById('roam-banner').classList.add('hidden');
+        if (entry) focusCameraOnCell(entry);
+      }
+
+      const LEATHER_SPINES = ['#67343A', '#302622', '#8B4513', '#2E4A3B', '#5B3A29', '#7A3E48', '#4A3728', '#9A704F'];
+      function rebuildAllBookMeshes() {
+        cellRegistry.forEach(entry => {
+          while (entry.booksGroup.children.length > 0) {
+            const ch = entry.booksGroup.children.pop();
+            if (ch.geometry) ch.geometry.dispose();
+            if (ch.material) ch.material.dispose();
+          }
+          const items = getVolumesInCell(entry.shelf.shelf_id, entry.row);
+          if (items.length === 0) return;
+          const count = Math.min(10, Math.max(5, items.length * 4));
+          const sw = 0.075, totalW = count * (sw + 0.012), startX = -totalW / 2 + sw / 2;
+          for (let i = 0; i < count; i++) {
+            const src = items[i % items.length];
+            const h = 0.24 + ((i * 7 + src.vol.vol_no) % 5) * 0.022;
+            const spineColor = LEATHER_SPINES[(i + src.vol.vol_no + entry.row) % LEATHER_SPINES.length];
+            const spine = new THREE.Mesh(
+              new THREE.BoxGeometry(sw, h, COL_DEPTH - 0.14),
+              new THREE.MeshStandardMaterial({ color: spineColor, roughness: 0.62, metalness: 0.08, transparent: true, opacity: 1 })
+            );
+            spine.position.set(startX + i * (sw + 0.012), h / 2, 0);
+            spine.castShadow = true;
+            entry.booksGroup.add(spine);
+          }
+        });
+      }
+
+      function updateCellVisuals() {
+        const hasSel = Boolean(state.selectedCellKey);
+        const selEntry = hasSel ? cellRegistry.get(state.selectedCellKey) : null;
+        const paintMode = Boolean(state.paintCategoryId);
+
+        shelfFrames.forEach(sf => {
+          const isTargetShelf = selEntry && sf.shelfId === selEntry.shelf.shelf_id;
+          const op = hasSel && state.dimOthers && !paintMode && !isTargetShelf ? 0.32 : 1.0;
+          sf.mats.forEach(m => { m.opacity = op; });
+        });
+
+        cellRegistry.forEach((entry, key) => {
+          const isSel = key === state.selectedCellKey;
+          const isHov = key === state.hoveredCellKey;
+          const items = getVolumesInCell(entry.shelf.shelf_id, entry.row);
+          const assignedCat = db.cellCategories[key] ? getCategory(db.cellCategories[key]) : null;
+          const mat = entry.cellMesh.material;
+
+          if (isSel && !paintMode) {
+            mat.color.setHex(0x67343A); mat.emissive.setHex(0xB85D66); mat.emissiveIntensity = 0.95; mat.opacity = 0.92;
+          } else if (isHov) {
+            const cHex = paintMode ? getCategory(state.paintCategoryId).color : '#D4BE9D';
+            mat.color.set(cHex); mat.emissive.set(cHex); mat.emissiveIntensity = 0.45; mat.opacity = 0.78;
+          } else if ((state.showCategoryOverlay || paintMode) && assignedCat) {
+            mat.color.set(assignedCat.color); mat.emissive.set(assignedCat.color); mat.emissiveIntensity = 0.25; mat.opacity = 0.56;
+          } else if (items.length > 0) {
+            mat.color.setHex(0xD4BE9D); mat.emissive.setHex(0x9A704F);
+            mat.emissiveIntensity = hasSel && state.dimOthers ? 0.02 : 0.12;
+            mat.opacity = hasSel && state.dimOthers ? 0.08 : 0.20;
+          } else {
+            mat.color.setHex(0x9A704F); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0;
+            mat.opacity = hasSel && state.dimOthers ? 0.04 : 0.09;
+          }
+          const bOp = hasSel && state.dimOthers && !paintMode && !isSel ? 0.26 : 1.0;
+          entry.booksGroup.children.forEach(m => { m.material.opacity = bOp; });
+        });
+
+        if (selEntry && !paintMode) {
+          beaconGroup.visible = true;
+          beaconGroup.position.set(selEntry.shelf.pos_x, totalShelfHeight + 0.55, selEntry.shelf.pos_z);
+        } else {
+          beaconGroup.visible = false;
+        }
+      }
+
+      // Orbit Camera Controller
+      const camCtrl = {
+        target: new THREE.Vector3(0.0, 1.1, -0.8),
+        desiredTarget: new THREE.Vector3(0.0, 1.1, -0.8),
+        theta: -0.58, desiredTheta: -0.58,
+        phi: 0.94, desiredPhi: 0.94,
+        radius: 16.8, desiredRadius: 16.8,
+        isDragging: false, isPanning: false, moved: false,
+        downPos: { x: 0, y: 0 }, lastPos: { x: 0, y: 0 }, pinchDist: 0
+      };
+
+      function applyCameraPreset(preset) {
+        roam.active = false;
+        guideOrb.visible = false;
+        document.getElementById('roam-banner').classList.add('hidden');
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+          btn.classList.remove('bg-[#67343A]', 'text-[#EDE2CF]', 'font-bold');
+          btn.classList.add('text-[#D4BE9D]', 'font-medium');
+        });
+        const act = document.getElementById(`cam-${preset}`);
+        if (act) {
+          act.classList.remove('text-[#D4BE9D]', 'font-medium');
+          act.classList.add('bg-[#67343A]', 'text-[#EDE2CF]', 'font-bold');
+        }
+        if (preset === 'iso') {
+          camCtrl.desiredTarget.set(0.0, 1.1, -0.8); camCtrl.desiredTheta = -0.58; camCtrl.desiredPhi = 0.94; camCtrl.desiredRadius = 16.8;
+        } else if (preset === 'top') {
+          camCtrl.desiredTarget.set(0.0, 0, -0.9); camCtrl.desiredTheta = 0; camCtrl.desiredPhi = 0.04; camCtrl.desiredRadius = 17.5;
+        } else if (preset === 'door') {
+          camCtrl.desiredTarget.set(-0.4, 1.15, -0.8); camCtrl.desiredTheta = -2.35; camCtrl.desiredPhi = 1.24; camCtrl.desiredRadius = 9.2;
+        }
+      }
+
+      function focusCameraOnCell(entry) {
+        camCtrl.desiredTarget.copy(entry.worldCenter);
+        camCtrl.desiredTheta = entry.shelf.rotation_y + 0.24;
+        camCtrl.desiredPhi = 1.16;
+        camCtrl.desiredRadius = 5.4;
+      }
+
+      function updateCamera(now) {
+        if (roam.active && roam.curve && roam.targetEntry) {
+          const dt = Math.min(0.05, (now - roam.lastTime) / 1000);
+          roam.lastTime = now;
+          roam.progress += dt / roam.duration;
+          if (roam.progress >= 1) { finishRoamAndFocus(); return; }
+
+          const tNorm = roam.progress;
+          const eased = tNorm < 0.5 ? 2 * tNorm * tNorm : 1 - Math.pow(-2 * tNorm + 2, 2) / 2;
+          const orbPt = roam.curve.getPoint(Math.min(1, eased));
+          guideOrb.position.set(orbPt.x, 0.30 + Math.sin(now * 0.008) * 0.06, orbPt.z);
+
+          const camPt = roam.curve.getPoint(Math.max(0, eased - 0.14));
+          const lookAhead = roam.curve.getPoint(Math.min(1, eased + 0.16));
+          const desiredCamPos = new THREE.Vector3(camPt.x, 1.85, camPt.z);
+          const desiredLook = eased > 0.72
+            ? new THREE.Vector3().lerpVectors(new THREE.Vector3(lookAhead.x, 1.2, lookAhead.z), roam.targetEntry.worldCenter, (eased - 0.72) / 0.28)
+            : new THREE.Vector3(lookAhead.x, 1.25, lookAhead.z);
+
+          camera.position.lerp(desiredCamPos, 0.16);
+          camCtrl.target.lerp(desiredLook, 0.16);
+          camera.lookAt(camCtrl.target);
+          return;
+        }
+        const lerp = 0.11;
+        camCtrl.target.lerp(camCtrl.desiredTarget, lerp);
+        camCtrl.theta += (camCtrl.desiredTheta - camCtrl.theta) * lerp;
+        camCtrl.phi += (camCtrl.desiredPhi - camCtrl.phi) * lerp;
+        camCtrl.radius += (camCtrl.desiredRadius - camCtrl.radius) * lerp;
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+      }
+
+      // Raycasting & Canvas Events
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const hoverTooltip = document.getElementById('hover-tooltip');
+      const hoverTitle = document.getElementById('hover-title');
+      const hoverSub = document.getElementById('hover-sub');
+
+      function hitTestCell(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(cellMeshes, false);
+        return hits.length > 0 ? hits[0].object : null;
+      }
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('mousedown', e => {
+        if (roam.active) finishRoamAndFocus();
+        camCtrl.isDragging = true; camCtrl.isPanning = e.button === 2 || e.shiftKey; camCtrl.moved = false;
+        camCtrl.downPos = { x: e.clientX, y: e.clientY }; camCtrl.lastPos = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mousemove', e => {
+        if (state.viewMode !== '3d') return;
+        if (camCtrl.isDragging) {
+          const dx = e.clientX - camCtrl.lastPos.x, dy = e.clientY - camCtrl.lastPos.y;
+          camCtrl.lastPos = { x: e.clientX, y: e.clientY };
+          if (Math.hypot(e.clientX - camCtrl.downPos.x, e.clientY - camCtrl.downPos.y) > 4) camCtrl.moved = true;
+          if (camCtrl.isPanning) {
+            const sp = camCtrl.desiredRadius * 0.0014;
+            const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+            camCtrl.desiredTarget.addScaledVector(right, -dx * sp);
+            camCtrl.desiredTarget.y += dy * sp;
+          } else {
+            camCtrl.desiredTheta -= dx * 0.007;
+            camCtrl.desiredPhi = Math.max(0.04, Math.min(Math.PI / 2 - 0.05, camCtrl.desiredPhi - dy * 0.007));
+          }
+          hoverTooltip.classList.add('hidden');
+          return;
+        }
+        const hit = hitTestCell(e.clientX, e.clientY);
+        const nk = hit ? hit.userData.key : null;
+        if (nk !== state.hoveredCellKey) { state.hoveredCellKey = nk; updateCellVisuals(); }
+        if (hit) {
+          const { shelfId, row, key } = hit.userData;
+          const items = getVolumesInCell(shelfId, row);
+          const cObj = db.cellCategories[key] ? getCategory(db.cellCategories[key]) : null;
+          hoverTitle.textContent = `${shelfId} · ${t('rowWord')} ${row}${cObj ? ' (' + catDisplayName(cObj) + ')' : ''}`;
+          hoverSub.textContent = state.paintCategoryId
+            ? catDisplayName(getCategory(state.paintCategoryId))
+            : (items.length > 0 ? items[0].book.title : t('emptyCell'));
+          hoverTooltip.style.left = `${Math.min(window.innerWidth - 230, e.clientX + 14)}px`;
+          hoverTooltip.style.top = `${Math.max(66, e.clientY - 12)}px`;
+          hoverTooltip.classList.remove('hidden');
+          canvas.style.cursor = 'pointer';
+        } else {
+          hoverTooltip.classList.add('hidden');
+          canvas.style.cursor = 'grab';
+        }
+      });
+      window.addEventListener('mouseup', e => {
+        if (!camCtrl.isDragging) return;
+        const wasClick = !camCtrl.moved && e.button === 0;
+        camCtrl.isDragging = false; camCtrl.isPanning = false;
+        if (wasClick && state.viewMode === '3d') {
+          const hit = hitTestCell(e.clientX, e.clientY);
+          if (hit) handleCellClick(hit.userData.shelfId, hit.userData.row);
+        }
+      });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (roam.active) finishRoamAndFocus();
+        camCtrl.desiredRadius = Math.max(3.5, Math.min(30, camCtrl.desiredRadius + e.deltaY * 0.012));
+      }, { passive: false });
+      canvas.addEventListener('touchstart', e => {
+        if (roam.active) finishRoamAndFocus();
+        if (e.touches.length === 1) {
+          camCtrl.isDragging = true; camCtrl.moved = false;
+          camCtrl.downPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          camCtrl.lastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        } else if (e.touches.length === 2) {
+          camCtrl.isDragging = false;
+          camCtrl.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && camCtrl.isDragging) {
+          const dx = e.touches[0].clientX - camCtrl.lastPos.x, dy = e.touches[0].clientY - camCtrl.lastPos.y;
+          camCtrl.lastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          if (Math.hypot(e.touches[0].clientX - camCtrl.downPos.x, e.touches[0].clientY - camCtrl.downPos.y) > 6) camCtrl.moved = true;
+          camCtrl.desiredTheta -= dx * 0.008;
+          camCtrl.desiredPhi = Math.max(0.04, Math.min(Math.PI / 2 - 0.05, camCtrl.desiredPhi - dy * 0.008));
+        } else if (e.touches.length === 2) {
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          camCtrl.desiredRadius = Math.max(3.5, Math.min(30, camCtrl.desiredRadius + (camCtrl.pinchDist - dist) * 0.04));
+          camCtrl.pinchDist = dist;
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchend', e => {
+        if (camCtrl.isDragging && !camCtrl.moved && e.changedTouches.length === 1) {
+          const hit = hitTestCell(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          if (hit) handleCellClick(hit.userData.shelfId, hit.userData.row);
+        }
+        camCtrl.isDragging = false;
+      });
+
+      function handleResize() {
+        const w = viewerSection.clientWidth, h = viewerSection.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener('resize', handleResize);
+
+      let clockTick = 0;
+      function animate(now) {
+        requestAnimationFrame(animate);
+        if (state.viewMode !== '3d') return;
+        clockTick += 0.035;
+        updateCamera(now || performance.now());
+        if (beaconGroup.visible) {
+          beaconPin.rotation.y += 0.04;
+          beaconPin.position.y = 0.55 + Math.sin(clockTick * 1.8) * 0.12;
+          const s = 1 + Math.sin(clockTick * 2.2) * 0.14;
+          beaconRing.scale.set(s, s, 1);
+        }
+        renderer.render(scene, camera);
+      }
+
+      // =========================================================
+      // 7. VIEW SWITCHING & INSPECTOR
+      // =========================================================
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        const portalEl = document.getElementById('portal-view');
+        const fabEl = document.getElementById('btn-corner-3d-fab');
+        if (mode === '3d') {
+          portalEl.classList.add('hidden');
+          fabEl.classList.add('hidden');
+          viewerSection.classList.remove('hidden');
+          handleResize();
+        } else {
+          roam.active = false;
+          document.getElementById('roam-banner').classList.add('hidden');
+          hoverTooltip.classList.add('hidden');
+          viewerSection.classList.add('hidden');
+          portalEl.classList.remove('hidden');
+          fabEl.classList.remove('hidden');
+        }
+        syncChromeText();
+      }
+
+      function handleCellClick(shelfId, row) {
+        const key = cellKey(shelfId, row);
+        if (state.role === 'admin' && state.paintCategoryId) {
+          if (db.cellCategories[key] === state.paintCategoryId) delete db.cellCategories[key];
+          else db.cellCategories[key] = state.paintCategoryId;
+          saveStore(); updateCellVisuals();
+          showToast(`${shelfId} · ${t('rowWord')} ${row}`);
+          return;
+        }
+        state.selectedCellKey = key;
+        state.selectedBookId = null;
+        state.selectedVolNo = null;
+        clearWalkPath();
+        updateCellVisuals();
+        renderInspector();
+        focusCameraOnCell(cellRegistry.get(key));
+      }
+
+      function locateBookVolumeIn3D(bookId, volNo, shouldRoam = true) {
+        const book = getBook(bookId);
+        if (!book) return;
+        const vol = book.volumes.find(v => v.vol_no === volNo) || book.volumes[0];
+        if (!vol) return;
+        const key = cellKey(vol.shelf_id, vol.row);
+        const entry = cellRegistry.get(key);
+        if (!entry) return;
+
+        exitPaintMode();
+        state.selectedCellKey = key;
+        state.selectedBookId = book.book_id;
+        state.selectedVolNo = vol.vol_no;
+
+        setViewMode('3d');
+        updateCellVisuals();
+        renderInspector();
+
+        if (shouldRoam) startRoamFromDoor(entry, `${book.book_id} · ${t('volShort')}${vol.vol_no}`);
+        else { clearWalkPath(); focusCameraOnCell(entry); }
+      }
+
+      function bookAndLocateVolume(bookId, volNo) {
+        const book = getBook(bookId);
+        if (!book) return;
+        const vol = book.volumes.find(v => v.vol_no === volNo);
+        if (!vol || vol.status !== 'available') { locateBookVolumeIn3D(bookId, volNo, true); return; }
+        const patronId = state.role === 'patron' ? state.currentUser.id : (db.patrons.find(p => p.status === 'approved')?.id || 'PAT-001');
+        vol.status = 'checked_out';
+        const outDate = todayISO();
+        db.loans.unshift({
+          loan_id: 'LN-' + (501 + db.loans.length),
+          book_id: book.book_id, vol_no: vol.vol_no, patron_id: patronId,
+          checkout_date: outDate, due_date: addDaysISO(outDate, 14), return_date: null, fine: 0
+        });
+        saveStore();
+        showToast(state.lang === 'ar' ? `تم حجز "${book.title}"` : `Booked "${book.title}" (${t('volShort')}${vol.vol_no})`);
+        locateBookVolumeIn3D(book.book_id, vol.vol_no, true);
+      }
+
+      function renderInspector() {
+        const card = document.getElementById('inspector-card');
+        const titleEl = document.getElementById('insp-title');
+        const bodyEl = document.getElementById('insp-body');
+        if (!state.selectedCellKey) { card.classList.add('hidden'); return; }
+        const entry = cellRegistry.get(state.selectedCellKey);
+        if (!entry) return;
+
+        const { shelf, row } = entry;
+        const cObj = db.cellCategories[state.selectedCellKey] ? getCategory(db.cellCategories[state.selectedCellKey]) : null;
+        const cellItems = getVolumesInCell(shelf.shelf_id, row);
+        titleEl.textContent = `${shelf.shelf_id} · ${t('rowWord')} ${row}`;
+
+        let html = `
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-lg py-1.5">
+              <div class="text-[10px] text-[#9A704F] font-semibold">${t('zoneWord')}</div>
+              <div class="text-xs font-bold text-[#302622] mt-0.5">${escapeHtml(zoneLabel(shelf.zone))}</div>
+            </div>
+            <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-lg py-1.5">
+              <div class="text-[10px] text-[#9A704F] font-semibold">${t('colWord')}</div>
+              <div class="text-xs font-bold text-[#302622] mt-0.5">${shelf.shelf_id}</div>
+            </div>
+            <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-lg py-1.5">
+              <div class="text-[10px] text-[#9A704F] font-semibold">${t('rowWord')}</div>
+              <div class="text-xs font-bold text-[#67343A] mt-0.5">${row} / 6</div>
+            </div>
+          </div>`;
+
+        if (cObj) {
+          html += `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F6EFE2] border border-[#D4BE9D] text-[11px]">
+              <span class="text-[#9A704F] font-semibold">${t('cellCategory')}</span>
+              <span class="font-bold flex items-center gap-1.5 text-[#302622]">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${cObj.color}"></span>
+                ${escapeHtml(catDisplayName(cObj))}
+              </span>
+            </div>`;
+        }
+
+        html += `
+          <button type="button" id="btn-replay-roam" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="footprints" class="w-3.5 h-3.5 text-[#D4BE9D]"></i>
+            <span>${t('walkFromDoor')} ${shelf.shelf_id} · ${t('rowShort')}${row}</span>
+          </button>`;
+
+        if (state.selectedBookId) {
+          const sb = getBook(state.selectedBookId);
+          if (sb && sb.volumes.length > 1) {
+            html += `
+              <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-xl p-2.5 space-y-1.5">
+                <div class="text-[10px] text-[#9A704F] font-bold">${escapeHtml(sb.title)} — ${t('allVolumes')} (${sb.volumes.length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${sb.volumes.map(v => `
+                    <button type="button" data-jump-book="${sb.book_id}" data-jump-vol="${v.vol_no}" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+                      v.vol_no === state.selectedVolNo ? 'bg-[#67343A] text-[#EDE2CF]' : 'bg-[#EDE2CF] hover:bg-[#D4BE9D] text-[#302622] border border-[#D4BE9D]'
+                    }">${t('volShort')}${v.vol_no}: ${v.shelf_id} ${t('rowShort')}${v.row}</button>
+                  `).join('')}
+                </div>
+              </div>`;
+          }
+        }
+
+        html += `<div class="space-y-2"><div class="text-[11px] font-bold text-[#9A704F]">${t('booksInCell')} (${cellItems.length})</div>`;
+        if (cellItems.length === 0) {
+          html += `<div class="text-xs text-[#302622]/70 bg-[#F6EFE2] border border-dashed border-[#9A704F]/50 rounded-xl p-3 text-center">${t('emptyCell')}</div>`;
+        } else {
+          html += cellItems.map(({ book, vol }) => {
+            const cat = getCategory(book.category_id);
+            const avail = vol.status === 'available';
+            return `
+              <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-xl p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono text-[#67343A] font-bold">${escapeHtml(book.book_id)} · ${t('volShort')}${vol.vol_no}/${book.volumes.length}</span>
+                  <span class="text-[10px] font-bold ${avail ? 'text-emerald-700' : 'text-[#67343A]'}">${avail ? t('available') : t('checkedOut')}</span>
+                </div>
+                <div class="text-xs font-bold text-[#302622]">${escapeHtml(book.title)}</div>
+                <div class="text-[11px] text-[#302622]/75">${escapeHtml(book.author)} · ${escapeHtml(book.language)}</div>
+                <div class="text-[10px] text-[#9A704F] font-semibold flex items-center gap-1.5 pt-0.5">
+                  <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
+                  <span>${escapeHtml(catDisplayName(cat))}</span>
+                </div>
+              </div>`;
+          }).join('');
+        }
+        html += `</div>`;
+
+        bodyEl.innerHTML = html;
+        card.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+
+        const rBtn = document.getElementById('btn-replay-roam');
+        if (rBtn) rBtn.addEventListener('click', () => startRoamFromDoor(entry, `${shelf.shelf_id} ${t('rowShort')}${row}`));
+        bodyEl.querySelectorAll('[data-jump-book]').forEach(btn => {
+          btn.addEventListener('click', () => locateBookVolumeIn3D(btn.dataset.jumpBook, Number(btn.dataset.jumpVol), true));
+        });
+      }
+
+      // =========================================================
+      // 8. PORTAL HOME & ADMIN TABS (HERITAGE PARCHMENT THEME)
+      // =========================================================
+      function syncChromeText() {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = `${t('brand')} — ${t('brandSub')}`;
+
+        document.getElementById('brand-title').textContent = t('brand');
+        document.getElementById('brand-sub').textContent = t('brandSub');
+        document.getElementById('btn-lang-toggle').textContent = t('langBtn');
+
+        const roleBadge = document.getElementById('role-badge');
+        roleBadge.textContent = state.role === 'admin' ? t('roleAdmin') : t('rolePatron');
+        roleBadge.className = state.role === 'admin'
+          ? 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#67343A] text-[#EDE2CF] border border-[#D4BE9D]/40'
+          : 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#9A704F] text-[#EDE2CF] border border-[#D4BE9D]/40';
+
+        const switchLabel = state.role === 'admin' ? t('switchToPatron') : t('switchToAdmin');
+        document.getElementById('btn-switch-role').textContent = switchLabel;
+        document.getElementById('btn-switch-role-mobile').textContent = switchLabel;
+        document.getElementById('auth-btn-label').textContent = state.currentUser ? state.currentUser.name : t('signIn');
+
+        document.getElementById('toggle-view-label').textContent = state.viewMode === '3d' ? t('backToPortal') : t('view3d');
+        document.getElementById('fab-3d-label').textContent = t('open3dFab');
+        document.getElementById('lbl-back-portal').textContent = t('backToPortal');
+        document.getElementById('cam-iso').textContent = t('camIso');
+        document.getElementById('cam-top').textContent = t('camTop');
+        document.getElementById('cam-door').textContent = t('camDoor');
+        document.getElementById('controls-hint').textContent = t('hintControls');
+        document.getElementById('btn-stop-roam').textContent = t('skip');
+        document.getElementById('btn-exit-paint').textContent = t('done');
+
+        document.getElementById('auth-modal-title').querySelector('span').textContent = t('accountTitle');
+        document.getElementById('auth-tab-login').textContent = t('signIn');
+        document.getElementById('auth-tab-register').textContent = t('register');
+        document.getElementById('lbl-login-email').textContent = t('email');
+        document.getElementById('lbl-login-pass').textContent = t('password');
+        document.getElementById('btn-login-submit').textContent = t('signIn');
+        document.getElementById('lbl-demo-access').textContent = t('demoAccess');
+        document.getElementById('btn-demo-admin').textContent = t('demoAdmin');
+        document.getElementById('btn-demo-patron').textContent = t('demoPatron');
+        document.getElementById('lbl-reg-name').textContent = t('fullName');
+        document.getElementById('lbl-reg-email').textContent = t('email');
+        document.getElementById('lbl-reg-phone').textContent = t('phone');
+        document.getElementById('lbl-reg-pass').textContent = t('password');
+        document.getElementById('lbl-reg-note').textContent = t('regNote');
+        document.getElementById('btn-reg-submit').textContent = t('submitReg');
+      }
+
+      function renderPortalTabs() {
+        const nav = document.getElementById('portal-tabs');
+        const pendingCount = db.patrons.filter(p => p.status === 'pending').length;
+        const tabs = state.role === 'admin'
+          ? [
+              { id: 'catalog', label: t('tabCatalog'), icon: 'book-open' },
+              { id: 'add-book', label: t('tabAddBook'), icon: 'book-plus' },
+              { id: 'categories', label: t('tabCategories'), icon: 'tags' },
+              { id: 'registrations', label: `${t('tabApprovals')}${pendingCount ? ` (${pendingCount})` : ''}`, icon: 'user-check' },
+              { id: 'circulation', label: t('tabCirculation'), icon: 'arrow-left-right' }
+            ]
+          : [
+              { id: 'catalog', label: t('tabCatalog'), icon: 'book-open' },
+              { id: 'my-loans', label: t('tabMyLoans'), icon: 'bookmark-check' }
+            ];
+
+        if (!tabs.some(tb => tb.id === state.activeTab)) state.activeTab = tabs[0].id;
+        nav.innerHTML = tabs.map(tb => `
+          <button type="button" data-tab="${tb.id}" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${
+            state.activeTab === tb.id
+              ? 'bg-[#67343A] text-[#EDE2CF] shadow'
+              : 'text-[#302622] hover:bg-[#D4BE9D]/70'
+          }">
+            <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
+            <span>${tb.label}</span>
+          </button>
+        `).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderPortalBody() {
+        const body = document.getElementById('portal-body');
+        if (state.activeTab === 'catalog') renderCatalogHome(body);
+        else if (state.activeTab === 'my-loans') renderMyLoansView(body);
+        else if (state.activeTab === 'add-book') renderAddBookView(body);
+        else if (state.activeTab === 'categories') renderCategoriesView(body);
+        else if (state.activeTab === 'registrations') renderApprovalsView(body);
+        else if (state.activeTab === 'circulation') renderCirculationView(body);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // --- HOME PAGE: HERO + 40-CATEGORY DIRECTORY + BOOK CATALOG ---
+      function renderCatalogHome(container) {
+        const authors = [...new Set(db.books.map(b => b.author))].sort();
+        const languages = [...new Set(db.books.map(b => b.language))].sort();
+        const totalAvailVols = db.books.reduce((acc, b) => acc + b.volumes.filter(v => v.status === 'available').length, 0);
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = db.books.filter(b => {
+          if (state.filterCategory !== 'ALL' && !inFilter(b.category_id, state.filterCategory)) return false;
+          if (state.filterAuthor !== 'ALL' && b.author !== state.filterAuthor) return false;
+          if (state.filterLanguage !== 'ALL' && b.language !== state.filterLanguage) return false;
+          if (state.availableOnly && !b.volumes.some(v => v.status === 'available')) return false;
+          if (!q) return true;
+          const c = getCategory(b.category_id);
+          return (
+            b.book_id.toLowerCase().includes(q) ||
+            b.title.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q) ||
+            b.language.toLowerCase().includes(q) ||
+            c.name.toLowerCase().includes(q) ||
+            (c.name_ar && c.name_ar.includes(q)) ||
+            b.volumes.some(v => v.shelf_id.toLowerCase().includes(q))
+          );
+        });
+
+        const visibleCats = state.showAllCats ? db.categories : db.categories.slice(0, 12);
+
+        container.innerHTML = `
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24 space-y-6">
+            <!-- Heritage Hero Banner -->
+            <div class="rounded-2xl bg-[#302622] text-[#EDE2CF] border border-[#9A704F]/50 p-5 sm:p-7 space-y-5 shadow-xl">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-2 max-w-2xl">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#67343A] text-[#EDE2CF] border border-[#D4BE9D]/30">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D4BE9D]"></i>
+                    ${t('heroBadge')}
+                  </span>
+                  <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug text-[#EDE2CF]">${t('heroTitle')}</h2>
+                  <p class="text-xs sm:text-sm text-[#D4BE9D] leading-relaxed">${t('heroDesc')}</p>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
+                  <div class="bg-[#3E312C] border border-[#9A704F]/40 rounded-xl px-3.5 py-2.5 text-center">
+                    <div class="text-lg font-extrabold text-[#EDE2CF]">${db.books.length}</div>
+                    <div class="text-[11px] text-[#D4BE9D]">${t('statBooks')}</div>
+                  </div>
+                  <div class="bg-[#3E312C] border border-[#9A704F]/40 rounded-xl px-3.5 py-2.5 text-center">
+                    <div class="text-lg font-extrabold text-[#EDE2CF]">${totalAvailVols}</div>
+                    <div class="text-[11px] text-[#D4BE9D]">${t('statAvail')}</div>
+                  </div>
+                  <div class="bg-[#3E312C] border border-[#9A704F]/40 rounded-xl px-3.5 py-2.5 text-center">
+                    <div class="text-lg font-extrabold text-[#D4BE9D]">${db.categories.length}</div>
+                    <div class="text-[11px] text-[#D4BE9D]">${t('statCats')}</div>
+                  </div>
+                  <div class="bg-[#3E312C] border border-[#9A704F]/40 rounded-xl px-3.5 py-2.5 text-center">
+                    <div class="text-lg font-extrabold text-[#D4BE9D]">138</div>
+                    <div class="text-[11px] text-[#D4BE9D]">${t('statCells')}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search & Filter Bar -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1">
+                <div class="md:col-span-5 relative">
+                  <i data-lucide="search" class="w-4 h-4 text-[#9A704F] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input id="home-search" type="text" value="${escapeHtml(state.search)}" placeholder="${t('searchPlaceholder')}" class="w-full bg-[#EDE2CF] border border-[#9A704F] rounded-xl ps-10 pe-3 py-2.5 text-xs sm:text-sm text-[#302622] placeholder-[#302622]/60 focus:outline-none focus:ring-2 focus:ring-[#D4BE9D]" />
+                </div>
+                <select id="home-cat" class="md:col-span-3 bg-[#EDE2CF] border border-[#9A704F] rounded-xl px-3 py-2.5 text-xs sm:text-sm text-[#302622] font-medium focus:outline-none">
+                  <option value="ALL">${t('allCategories')}</option>
+                  ${groupedOptions(state.filterCategory, true)}
+                </select>
+                <select id="home-author" class="md:col-span-2 bg-[#EDE2CF] border border-[#9A704F] rounded-xl px-3 py-2.5 text-xs sm:text-sm text-[#302622] font-medium focus:outline-none">
+                  <option value="ALL">${t('allAuthors')}</option>
+                  ${authors.map(a => `<option value="${escapeHtml(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}
+                </select>
+                <select id="home-lang" class="md:col-span-2 bg-[#EDE2CF] border border-[#9A704F] rounded-xl px-3 py-2.5 text-xs sm:text-sm text-[#302622] font-medium focus:outline-none">
+                  <option value="ALL">${t('allLanguages')}</option>
+                  ${languages.map(l => `<option value="${escapeHtml(l)}" ${state.filterLanguage === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#D4BE9D]">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-[#EDE2CF]">
+                  <input id="home-avail" type="checkbox" ${state.availableOnly ? 'checked' : ''} class="rounded border-[#9A704F] bg-[#EDE2CF] text-[#67343A]" />
+                  <span>${t('availableOnly')}</span>
+                </label>
+                <span class="font-bold text-[#EDE2CF]">${filtered.length} ${t('booksShown')}</span>
+              </div>
+            </div>
+
+            <!-- 40-Category Heritage Directory Grid (inspired by uploaded screenshot!) -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-[#302622] flex items-center gap-2">
+                  <i data-lucide="layout-grid" class="w-4 h-4 text-[#67343A]"></i>
+                  <span>${t('browseCatsTitle')}</span>
+                </h3>
+                <div class="flex items-center gap-2">
+                  ${state.filterCategory !== 'ALL' ? `
+                    <button type="button" id="btn-clear-cat" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#67343A] text-[#EDE2CF]">${t('clearCatFilter')}</button>
+                  ` : ''}
+                  <button type="button" id="btn-toggle-all-cats" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#D4BE9D] hover:bg-[#9A704F] hover:text-[#EDE2CF] text-[#302622] transition">
+                    ${state.showAllCats ? t('showLessCats') : t('showAllCats')}
+                  </button>
+                </div>
+              </div>
+
+              ${groupDirectory()}
+            </div>
+
+            <!-- Book Cards Grid -->
+            ${filtered.length === 0 ? `
+              <div class="text-center py-14 bg-[#F6EFE2] border border-dashed border-[#9A704F]/60 rounded-2xl text-sm text-[#302622]/75">${t('noBooks')}</div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${filtered.map(b => {
+                  const cat = getCategory(b.category_id);
+                  const firstAvail = b.volumes.find(v => v.status === 'available');
+                  return `
+                    <article class="bg-[#F6EFE2] border border-[#D4BE9D] hover:border-[#9A704F] rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition shadow-sm hover:shadow-md">
+                      <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-[#302622] text-[11px] font-mono font-bold text-[#EDE2CF]">${escapeHtml(b.book_id)}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#EDE2CF] border border-[#D4BE9D] text-[11px] font-semibold text-[#302622]">${escapeHtml(b.language)}</span>
+                          </div>
+                          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#67343A]">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.color}"></span>
+                            <span class="truncate max-w-[125px]">${escapeHtml(catDisplayName(cat))}</span>
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 class="text-sm sm:text-base font-extrabold text-[#302622] leading-snug">${escapeHtml(b.title)}</h3>
+                          <p class="text-xs text-[#9A704F] font-semibold mt-0.5">${escapeHtml(b.author)}</p>
+                        </div>
+
+                        <!-- Volume Location Chips -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                          ${b.volumes.map(v => `
+                            <button type="button" data-locate-book="${b.book_id}" data-locate-vol="${v.vol_no}" class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition ${
+                              v.status === 'available'
+                                ? 'bg-[#EDE2CF] hover:bg-[#D4BE9D] text-[#302622] border border-[#9A704F]/40'
+                                : 'bg-[#67343A]/10 text-[#67343A] border border-[#67343A]/30'
+                            }">
+                              <i data-lucide="map-pin" class="w-3 h-3 text-[#67343A]"></i>
+                              <span>${b.volumes.length > 1 ? `${t('volShort')}${v.vol_no}: ` : ''}${v.shelf_id}·${t('rowShort')}${v.row}</span>
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>
+
+                      <!-- Card Footer Actions -->
+                      <div class="pt-3 border-t border-[#D4BE9D] flex items-center gap-2">
+                        <button type="button" data-locate-book="${b.book_id}" data-locate-vol="${(firstAvail || b.volumes[0]).vol_no}" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#302622] hover:bg-[#463832] text-[#EDE2CF] transition flex items-center justify-center gap-1.5">
+                          <i data-lucide="footprints" class="w-3.5 h-3.5 text-[#D4BE9D]"></i>
+                          <span>${t('locate3d')}</span>
+                        </button>
+                        ${firstAvail ? `
+                          <button type="button" data-book-now="${b.book_id}" data-book-vol="${firstAvail.vol_no}" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-[#D4BE9D]"></i>
+                            <span>${t('bookNow')}</span>
+                          </button>
+                        ` : `
+                          <span class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#D4BE9D]/60 text-[#67343A] text-center">${t('checkedOut')}</span>
+                        `}
+                        ${state.role === 'admin' ? `
+                          <button type="button" data-del-book="${b.book_id}" class="p-2 rounded-xl bg-[#EDE2CF] hover:bg-[#67343A] text-[#67343A] hover:text-[#EDE2CF] border border-[#D4BE9D] transition" title="${t('deleteBook')}">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        ` : ''}
+                      </div>
+                    </article>`;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        const sEl = document.getElementById('home-search');
+        sEl.addEventListener('input', () => {
+          state.search = sEl.value;
+          const pos = sEl.selectionStart;
+          renderCatalogHome(container);
+          const r = document.getElementById('home-search');
+          if (r) { r.focus(); r.setSelectionRange(pos, pos); }
+        });
+        document.getElementById('home-cat').addEventListener('change', e => { state.filterCategory = e.target.value; renderCatalogHome(container); });
+        document.getElementById('home-author').addEventListener('change', e => { state.filterAuthor = e.target.value; renderCatalogHome(container); });
+        document.getElementById('home-lang').addEventListener('change', e => { state.filterLanguage = e.target.value; renderCatalogHome(container); });
+        document.getElementById('home-avail').addEventListener('change', e => { state.availableOnly = e.target.checked; renderCatalogHome(container); });
+
+        document.getElementById('btn-toggle-all-cats').addEventListener('click', () => {
+          state.showAllCats = !state.showAllCats;
+          renderCatalogHome(container);
+        });
+        const clearCatBtn = document.getElementById('btn-clear-cat');
+        if (clearCatBtn) clearCatBtn.addEventListener('click', () => { state.filterCategory = 'ALL'; renderCatalogHome(container); });
+
+        container.querySelectorAll('[data-quick-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cid = btn.dataset.quickCat;
+            state.filterCategory = state.filterCategory === cid ? 'ALL' : cid;
+            renderCatalogHome(container);
+          });
+        });
+        container.querySelectorAll('[data-locate-book]').forEach(btn => {
+          btn.addEventListener('click', () => locateBookVolumeIn3D(btn.dataset.locateBook, Number(btn.dataset.locateVol), true));
+        });
+        container.querySelectorAll('[data-book-now]').forEach(btn => {
+          btn.addEventListener('click', () => bookAndLocateVolume(btn.dataset.bookNow, Number(btn.dataset.bookVol)));
+        });
+        container.querySelectorAll('[data-del-book]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.delBook;
+            db.books = db.books.filter(b => b.book_id !== bid);
+            saveStore(); rebuildAllBookMeshes(); updateCellVisuals(); renderCatalogHome(container);
+            showToast(`${t('deleteBook')}: ${bid}`);
+          });
+        });
+      }
+
+      // --- PATRON: MY BOOKINGS & LOANS ---
+      function renderMyLoansView(container) {
+        const myLoans = db.loans.filter(l => l.patron_id === state.currentUser.id);
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-24 space-y-4">
+            <h2 class="text-lg font-extrabold text-[#302622]">${t('myLoansTitle')} (${myLoans.length})</h2>
+            ${myLoans.length === 0 ? `
+              <div class="bg-[#F6EFE2] border border-dashed border-[#9A704F] rounded-2xl p-10 text-center text-sm text-[#302622]/75">${t('noMyLoans')}</div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${myLoans.map(l => {
+                  const b = getBook(l.book_id);
+                  const vol = b && b.volumes.find(v => v.vol_no === l.vol_no);
+                  const fine = l.return_date ? l.fine : calcFine(l.due_date, todayISO());
+                  return `
+                    <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-2xl p-4 space-y-2.5 shadow-sm">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-mono text-[#67343A] font-bold">${l.book_id} · ${t('volShort')}${l.vol_no}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${l.return_date ? 'bg-emerald-700/15 text-emerald-800' : 'bg-[#67343A]/15 text-[#67343A]'}">
+                          ${l.return_date ? `${t('returnedLabel')} ${l.return_date}` : `${t('dueLabel')} ${l.due_date}`}
+                        </span>
+                      </div>
+                      <div class="text-sm font-bold text-[#302622]">${b ? escapeHtml(b.title) : l.book_id}</div>
+                      <div class="text-xs text-[#9A704F] font-semibold">${b ? escapeHtml(b.author) : ''}${fine > 0 ? ` · <span class="text-[#67343A] font-bold">${t('fineLabel')} ₹${fine}</span>` : ''}</div>
+                      ${vol ? `
+                        <button type="button" data-locate-book="${l.book_id}" data-locate-vol="${l.vol_no}" class="w-full py-2 rounded-xl text-xs font-bold bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] transition flex items-center justify-center gap-1.5">
+                          <i data-lucide="footprints" class="w-3.5 h-3.5 text-[#D4BE9D]"></i>
+                          <span>${t('locate3d')} (${vol.shelf_id}·${t('rowShort')}${vol.row})</span>
+                        </button>
+                      ` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+        container.querySelectorAll('[data-locate-book]').forEach(btn => {
+          btn.addEventListener('click', () => locateBookVolumeIn3D(btn.dataset.locateBook, Number(btn.dataset.locateVol), true));
+        });
+      }
+
+      // --- ADMIN: ADD BOOK WITH MULTI-VOLUME SEPARATE CELLS ---
+      function renderAddBookView(container) {
+        const nextNum = 1001 + db.books.length + Math.floor(Math.random() * 5);
+        const shelfOptions = SHELVES.map(s => `<option value="${s.shelf_id}">${s.shelf_id} (${zoneLabel(s.zone)})</option>`).join('');
+
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-24">
+            <form id="admin-add-book-form" class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-2xl p-5 sm:p-6 space-y-4 shadow-md">
+              <h2 class="text-base sm:text-lg font-extrabold text-[#67343A]">${t('addBookTitle')}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-book-id">${t('bookId')}</label>
+                  <input id="f-book-id" type="text" required value="MK-${nextNum}" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] font-mono focus:outline-none focus:border-[#67343A]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-lang">${t('language')}</label>
+                  <input id="f-lang" type="text" required list="lang-list" value="${state.lang === 'ar' ? 'Arabic' : 'English'}" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+                  <datalist id="lang-list">
+                    <option value="Arabic"></option><option value="English"></option><option value="Malayalam"></option><option value="Hindi"></option><option value="Urdu"></option>
+                  </datalist>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-title">${t('bookTitle')}</label>
+                  <input id="f-title" type="text" required class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-author">${t('bookAuthor')}</label>
+                  <input id="f-author" type="text" required class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-cat">${t('category')}</label>
+                  <select id="f-cat" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]">
+                    ${db.categories.map(c => `<option value="${c.id}">${escapeHtml(catDisplayName(c))}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#302622] mb-1" for="f-vol-count">${t('numVolumes')}</label>
+                  <input id="f-vol-count" type="number" min="1" max="12" value="${state.draftVolumesCount}" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+                </div>
+              </div>
+
+              <div class="bg-[#EDE2CF] border border-[#D4BE9D] rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#302622]">${t('volLocations')}</span>
+                  <button type="button" id="btn-copy-vol1" class="text-xs text-[#67343A] hover:underline font-bold">${t('copyVol1')}</button>
+                </div>
+                <p class="text-[11px] text-[#302622]/75">${t('volHint')}</p>
+                <div id="vol-rows-wrap" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition">${t('saveAndLocate')}</button>
+            </form>
+          </div>
+        `;
+
+        const volCountInp = document.getElementById('f-vol-count');
+        const volRowsWrap = document.getElementById('vol-rows-wrap');
+        function buildVolRows() {
+          const n = Math.max(1, Math.min(12, Number(volCountInp.value) || 1));
+          state.draftVolumesCount = n;
+          let html = '';
+          for (let i = 1; i <= n; i++) {
+            html += `
+              <div class="grid grid-cols-12 gap-2 items-center bg-[#F6EFE2] border border-[#D4BE9D] rounded-lg p-2">
+                <span class="col-span-2 text-xs font-mono text-[#67343A] font-bold text-center">${t('volShort')}${i}</span>
+                <select class="vol-shelf col-span-6 bg-[#EDE2CF] border border-[#9A704F]/50 rounded-lg px-2 py-1.5 text-xs text-[#302622]">${shelfOptions}</select>
+                <select class="vol-row col-span-4 bg-[#EDE2CF] border border-[#9A704F]/50 rounded-lg px-2 py-1.5 text-xs text-[#302622]">
+                  ${[1,2,3,4,5,6].map(r => `<option value="${r}" ${r === 3 ? 'selected' : ''}>${t('rowWord')} ${r}</option>`).join('')}
+                </select>
+              </div>`;
+          }
+          volRowsWrap.innerHTML = html;
+        }
+        buildVolRows();
+        volCountInp.addEventListener('change', buildVolRows);
+        document.getElementById('btn-copy-vol1').addEventListener('click', () => {
+          const sh = volRowsWrap.querySelectorAll('.vol-shelf'), rw = volRowsWrap.querySelectorAll('.vol-row');
+          if (sh.length < 2) return;
+          for (let i = 1; i < sh.length; i++) { sh[i].value = sh[0].value; rw[i].value = rw[0].value; }
+          showToast(`${sh[0].value} · ${t('rowWord')} ${rw[0].value}`);
+        });
+
+        document.getElementById('admin-add-book-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const book_id = document.getElementById('f-book-id').value.trim();
+          const title = document.getElementById('f-title').value.trim();
+          const author = document.getElementById('f-author').value.trim();
+          const language = document.getElementById('f-lang').value.trim() || 'Arabic';
+          const category_id = document.getElementById('f-cat').value;
+          if (!book_id || !title || !author) return;
+          if (db.books.some(b => b.book_id.toLowerCase() === book_id.toLowerCase())) { showToast(`ID "${book_id}" exists!`); return; }
+          const sh = volRowsWrap.querySelectorAll('.vol-shelf'), rw = volRowsWrap.querySelectorAll('.vol-row');
+          const volumes = [];
+          for (let i = 0; i < sh.length; i++) volumes.push({ vol_no: i + 1, shelf_id: sh[i].value, row: Number(rw[i].value), status: 'available' });
+
+          db.books.unshift({ book_id, title, author, language, category_id, volumes });
+          saveStore(); rebuildAllBookMeshes();
+          state.draftVolumesCount = 1;
+          state.activeTab = 'catalog';
+          renderPortalTabs(); renderPortalBody();
+          locateBookVolumeIn3D(book_id, 1, true);
+        });
+      }
+
+      // --- ADMIN: CATEGORIES & 3D CELL PAINTING ---
+      function enterPaintMode(catId) {
+        state.paintCategoryId = catId;
+        state.showCategoryOverlay = true;
+        const cat = getCategory(catId);
+        document.getElementById('paint-swatch').style.background = cat.color;
+        document.getElementById('paint-banner-text').textContent = `${t('paintPrefix')} ${catDisplayName(cat)} ${t('paintSuffix')}`;
+        document.getElementById('paint-banner').classList.remove('hidden');
+        setViewMode('3d');
+        updateCellVisuals();
+      }
+      function exitPaintMode() {
+        state.paintCategoryId = null;
+        document.getElementById('paint-banner').classList.add('hidden');
+        updateCellVisuals();
+      }
+
+      function renderCategoriesView(container) {
+        container.innerHTML = `
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24 space-y-6">
+            <form id="add-cat-form" class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-2xl p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end shadow-sm">
+              <div class="flex-1">
+                <label class="block text-xs font-bold text-[#67343A] mb-1.5" for="new-cat-name">${t('addCatTitle')}</label>
+                <input id="new-cat-name" type="text" required placeholder="${t('catNamePh')}" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm text-[#302622] focus:outline-none focus:border-[#67343A]" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="new-cat-color" type="color" value="#67343A" class="w-11 h-10 rounded-xl bg-[#EDE2CF] border border-[#9A704F]/60 cursor-pointer" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition whitespace-nowrap">${t('addCatBtn')}</button>
+              </div>
+            </form>
+
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#302622]">${t('assignCellsTitle')} (${db.categories.length})</h3>
+                <p class="text-xs text-[#9A704F] font-semibold mt-0.5">${t('assignCellsDesc')}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${db.categories.map(c => {
+                  const cnt = Object.values(db.cellCategories).filter(id => id === c.id).length;
+                  return `
+                    <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-xl p-3 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${c.color}"></span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-[#302622] truncate">${escapeHtml(catDisplayName(c))}</div>
+                          <div class="text-[11px] text-[#9A704F] font-semibold">${cnt} ${t('cellsAssigned')}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-paint-cat="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] transition">${t('selectCells3d')}</button>
+                        <button type="button" data-del-cat="${c.id}" class="p-1.5 text-[#9A704F] hover:text-[#67343A]">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-cat-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('new-cat-name').value.trim();
+          const color = document.getElementById('new-cat-color').value;
+          if (!name) return;
+          db.categories.push({ id: 'cat-' + Date.now(), name, name_ar: name, color });
+          saveStore(); renderCategoriesView(container); showToast(name);
+        });
+        container.querySelectorAll('[data-paint-cat]').forEach(btn => {
+          btn.addEventListener('click', () => enterPaintMode(btn.dataset.paintCat));
+        });
+        container.querySelectorAll('[data-del-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (db.categories.length <= 1) return;
+            const cid = btn.dataset.delCat;
+            db.categories = db.categories.filter(c => c.id !== cid);
+            Object.keys(db.cellCategories).forEach(k => { if (db.cellCategories[k] === cid) delete db.cellCategories[k]; });
+            saveStore(); updateCellVisuals(); renderCategoriesView(container);
+          });
+        });
+      }
+
+      // --- ADMIN: REGISTRATION APPROVALS ---
+      function renderApprovalsView(container) {
+        const pending = db.patrons.filter(p => p.status === 'pending');
+        const processed = db.patrons.filter(p => p.status !== 'pending');
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-24 space-y-6">
+            <div class="space-y-3">
+              <h3 class="text-base font-extrabold text-[#67343A]">${t('pendingApprovals')} (${pending.length})</h3>
+              ${pending.length === 0 ? `
+                <div class="bg-[#F6EFE2] border border-dashed border-[#9A704F] rounded-2xl p-8 text-center text-sm text-[#302622]/75">${t('noPending')}</div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${pending.map(p => `
+                    <div class="bg-[#F6EFE2] border-2 border-[#9A704F] rounded-2xl p-4 space-y-3 shadow-sm">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="text-sm font-extrabold text-[#302622]">${escapeHtml(p.name)}</div>
+                          <div class="text-xs text-[#9A704F] font-semibold">${escapeHtml(p.email)} · ${escapeHtml(p.phone)}</div>
+                          <div class="text-[11px] text-[#302622]/65 mt-1">${t('appliedOn')}: ${p.registered_at}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#9A704F]/20 text-[#67343A]">${t('statusPending')}</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-approve-pat="${p.id}" class="py-2 rounded-xl text-xs font-bold bg-[#302622] hover:bg-emerald-800 text-[#EDE2CF] transition">${t('approve')}</button>
+                        <button type="button" data-reject-pat="${p.id}" class="py-2 rounded-xl text-xs font-bold bg-[#EDE2CF] hover:bg-[#67343A] text-[#67343A] hover:text-[#EDE2CF] border border-[#67343A]/40 transition">${t('reject')}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="text-base font-extrabold text-[#302622]">${t('registeredMembers')} (${processed.length})</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${processed.map(p => `
+                  <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-bold text-[#302622] truncate">${escapeHtml(p.name)} <span class="text-xs font-mono text-[#9A704F]">${p.id}</span></div>
+                      <div class="text-xs text-[#302622]/70 truncate">${escapeHtml(p.email)}</div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.status === 'approved' ? 'bg-emerald-700/15 text-emerald-800' : 'bg-[#67343A]/15 text-[#67343A]'}">
+                      ${p.status === 'approved' ? t('statusApproved') : t('statusRejected')}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-approve-pat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = getPatron(btn.dataset.approvePat);
+            if (p) { p.status = 'approved'; saveStore(); renderPortalTabs(); renderApprovalsView(container); showToast(`${t('approve')}: ${p.name}`); }
+          });
+        });
+        container.querySelectorAll('[data-reject-pat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = getPatron(btn.dataset.rejectPat);
+            if (p) { p.status = 'rejected'; saveStore(); renderPortalTabs(); renderApprovalsView(container); showToast(`${t('reject')}: ${p.name}`); }
+          });
+        });
+      }
+
+      // --- ADMIN: BOOK INTAKE & SUBMIT DATA ---
+      function renderCirculationView(container) {
+        const approvedPatrons = db.patrons.filter(p => p.status === 'approved');
+        const availVols = [];
+        db.books.forEach(b => b.volumes.forEach(v => { if (v.status === 'available') availVols.push({ book: b, vol: v }); }));
+        const activeLoans = db.loans.filter(l => !l.return_date);
+        const pastLoans = db.loans.filter(l => l.return_date);
+
+        container.innerHTML = `
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form id="issue-form" class="lg:col-span-5 bg-[#F6EFE2] border border-[#D4BE9D] rounded-2xl p-5 space-y-3.5 h-fit shadow-sm">
+              <h3 class="text-base font-extrabold text-[#67343A]">${t('submitBookTitle')}</h3>
+              <div>
+                <label class="block text-xs font-bold text-[#302622] mb-1" for="iss-patron">${t('approvedPatron')}</label>
+                <select id="iss-patron" required class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-xs text-[#302622]">
+                  ${approvedPatrons.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.id})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#302622] mb-1" for="iss-vol">${t('availVolLabel')}</label>
+                <select id="iss-vol" required class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-xs text-[#302622]">
+                  ${availVols.map(x => `<option value="${x.book.book_id}::${x.vol.vol_no}">${escapeHtml(x.book.book_id)} · ${t('volShort')}${x.vol.vol_no} — ${escapeHtml(x.book.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#302622] mb-1" for="iss-days">${t('loanDays')}</label>
+                <input id="iss-days" type="number" min="1" max="60" value="14" class="w-full bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-xs text-[#302622]" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[#67343A] hover:bg-[#7e4148] text-[#EDE2CF] transition">${t('issueBtn')}</button>
+            </form>
+
+            <div class="lg:col-span-7 space-y-5">
+              <div class="space-y-2.5">
+                <h3 class="text-base font-extrabold text-[#302622]">${t('activeLoansTitle')} (${activeLoans.length})</h3>
+                ${activeLoans.length === 0 ? `
+                  <div class="bg-[#F6EFE2] border border-dashed border-[#9A704F] rounded-2xl p-6 text-center text-xs text-[#302622]/75">${t('noActiveLoans')}</div>
+                ` : activeLoans.map(l => {
+                  const b = getBook(l.book_id), p = getPatron(l.patron_id), f = calcFine(l.due_date, todayISO());
+                  return `
+                    <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="text-xs font-mono text-[#67343A] font-bold">${l.loan_id} · ${l.book_id} ${t('volShort')}${l.vol_no}</div>
+                        <div class="text-sm font-bold text-[#302622] mt-0.5">${b ? escapeHtml(b.title) : l.book_id}</div>
+                        <div class="text-xs text-[#9A704F] font-semibold">${p ? escapeHtml(p.name) : l.patron_id} · ${t('dueLabel')} ${l.due_date}${f > 0 ? ` · <span class="text-[#67343A] font-bold">${t('fineLabel')} ₹${f}</span>` : ''}</div>
+                      </div>
+                      <button type="button" data-intake-loan="${l.loan_id}" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] transition whitespace-nowrap">${t('recordIntake')}</button>
+                    </div>`;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold text-[#9A704F] uppercase">${t('intakeHistory')} (${pastLoans.length})</h4>
+                  <button type="button" id="btn-reset-demo" class="text-xs font-bold text-[#67343A] hover:underline">${t('resetDemo')}</button>
+                </div>
+                ${pastLoans.map(l => {
+                  const b = getBook(l.book_id), p = getPatron(l.patron_id);
+                  return `
+                    <div class="bg-[#F6EFE2] border border-[#D4BE9D] rounded-xl p-3 flex items-center justify-between text-xs">
+                      <div>
+                        <div class="text-[#302622] font-bold">${b ? escapeHtml(b.title) : l.book_id} (${t('volShort')}${l.vol_no})</div>
+                        <div class="text-[11px] text-[#9A704F]">${p ? escapeHtml(p.name) : l.patron_id} · ${t('returnedLabel')} ${l.return_date}</div>
+                      </div>
+                      <span class="font-bold ${l.fine > 0 ? 'text-[#67343A]' : 'text-emerald-800'}">${l.fine > 0 ? `${t('fineLabel')} ₹${l.fine}` : t('onTime')}</span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('issue-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const patron_id = document.getElementById('iss-patron').value;
+          const val = document.getElementById('iss-vol').value;
+          const days = Math.max(1, Number(document.getElementById('iss-days').value) || 14);
+          if (!patron_id || !val) return;
+          const [book_id, vStr] = val.split('::');
+          const vol_no = Number(vStr);
+          const book = getBook(book_id), vol = book && book.volumes.find(v => v.vol_no === vol_no);
+          if (!vol) return;
+          vol.status = 'checked_out';
+          const outDate = todayISO();
+          db.loans.unshift({ loan_id: 'LN-' + (501 + db.loans.length), book_id, vol_no, patron_id, checkout_date: outDate, due_date: addDaysISO(outDate, days), return_date: null, fine: 0 });
+          saveStore(); renderCirculationView(container); showToast(`${t('issueBtn')}: ${book.title}`);
+        });
+
+        container.querySelectorAll('[data-intake-loan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const loan = db.loans.find(l => l.loan_id === btn.dataset.intakeLoan);
+            if (!loan) return;
+            loan.return_date = todayISO();
+            loan.fine = calcFine(loan.due_date, loan.return_date);
+            const b = getBook(loan.book_id), v = b && b.volumes.find(x => x.vol_no === loan.vol_no);
+            if (v) v.status = 'available';
+            saveStore(); renderCirculationView(container); showToast(`${t('returnedLabel')}${loan.fine > 0 ? ` · ₹${loan.fine}` : ''}`);
+          });
+        });
+
+        document.getElementById('btn-reset-demo').addEventListener('click', () => {
+          db = defaultSeedData();
+          saveStore(); rebuildAllBookMeshes(); updateCellVisuals();
+          renderPortalTabs(); renderPortalBody(); showToast(t('resetDemo'));
+        });
+      }
+
+      // =========================================================
+      // 9. GLOBAL LISTENERS & BOOT
+      // =========================================================
+      function fullRefresh() {
+        syncChromeText();
+        renderPortalTabs();
+        renderPortalBody();
+        if (state.selectedCellKey) renderInspector();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'ar' : 'en';
+        fullRefresh();
+      });
+
+      document.getElementById('btn-toggle-view').addEventListener('click', () => setViewMode(state.viewMode === '3d' ? 'portal' : '3d'));
+      document.getElementById('btn-corner-3d-fab').addEventListener('click', () => setViewMode('3d'));
+      document.getElementById('btn-back-portal').addEventListener('click', () => { exitPaintMode(); setViewMode('portal'); renderPortalBody(); });
+
+      function toggleRole() {
+        exitPaintMode();
+        if (state.role === 'admin') {
+          const p = db.patrons.find(x => x.status === 'approved') || db.patrons[0];
+          state.role = 'patron'; state.currentUser = { ...p, role: 'patron' }; state.activeTab = 'catalog';
+        } else {
+          state.role = 'admin'; state.currentUser = { id: 'ADMIN-1', name: state.lang === 'ar' ? 'مدير المكتبة' : 'Head Librarian', email: 'admin@makthaba.app', role: 'admin' }; state.activeTab = 'catalog';
+        }
+        fullRefresh();
+      }
+      document.getElementById('btn-switch-role').addEventListener('click', toggleRole);
+      document.getElementById('btn-switch-role-mobile').addEventListener('click', toggleRole);
+
+      document.getElementById('portal-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        state.activeTab = btn.dataset.tab;
+        renderPortalTabs(); renderPortalBody();
+      });
+
+      const authModal = document.getElementById('auth-modal');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const authTabLogin = document.getElementById('auth-tab-login');
+      const authTabReg = document.getElementById('auth-tab-register');
+      const loginErr = document.getElementById('login-error');
+
+      function setAuthTab(m) {
+        loginErr.classList.add('hidden');
+        if (m === 'login') {
+          loginForm.classList.remove('hidden'); regForm.classList.add('hidden');
+          authTabLogin.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#67343A] text-[#EDE2CF] transition';
+          authTabReg.className = 'py-1.5 rounded-lg text-xs font-semibold text-[#302622] hover:bg-[#EDE2CF]/70 transition';
+        } else {
+          loginForm.classList.add('hidden'); regForm.classList.remove('hidden');
+          authTabReg.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#67343A] text-[#EDE2CF] transition';
+          authTabLogin.className = 'py-1.5 rounded-lg text-xs font-semibold text-[#302622] hover:bg-[#EDE2CF]/70 transition';
+        }
+      }
+      document.getElementById('btn-open-auth').addEventListener('click', () => { setAuthTab('login'); authModal.classList.remove('hidden'); });
+      document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+      authTabLogin.addEventListener('click', () => setAuthTab('login'));
+      authTabReg.addEventListener('click', () => setAuthTab('register'));
+
+      document.getElementById('btn-demo-admin').addEventListener('click', () => {
+        state.role = 'admin'; state.currentUser = { id: 'ADMIN-1', name: state.lang === 'ar' ? 'مدير المكتبة' : 'Head Librarian', email: 'admin@makthaba.app', role: 'admin' };
+        authModal.classList.add('hidden'); fullRefresh();
+      });
+      document.getElementById('btn-demo-patron').addEventListener('click', () => {
+        const p = db.patrons.find(x => x.status === 'approved') || db.patrons[0];
+        state.role = 'patron'; state.currentUser = { ...p, role: 'patron' }; state.activeTab = 'catalog';
+        authModal.classList.add('hidden'); fullRefresh();
+      });
+
+      loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const pass = document.getElementById('login-pass').value;
+        if (email === 'admin@makthaba.app') {
+          state.role = 'admin'; state.currentUser = { id: 'ADMIN-1', name: state.lang === 'ar' ? 'مدير المكتبة' : 'Head Librarian', email, role: 'admin' };
+          authModal.classList.add('hidden'); fullRefresh(); return;
+        }
+        const patron = db.patrons.find(p => p.email.toLowerCase() === email && p.password === pass);
+        if (!patron) { loginErr.textContent = t('errInvalidLogin'); loginErr.classList.remove('hidden'); return; }
+        if (patron.status === 'pending') { loginErr.textContent = t('errPendingLogin'); loginErr.classList.remove('hidden'); return; }
+        if (patron.status === 'rejected') { loginErr.textContent = t('errRejectedLogin'); loginErr.classList.remove('hidden'); return; }
+        state.role = 'patron'; state.currentUser = { ...patron, role: 'patron' }; state.activeTab = 'catalog';
+        authModal.classList.add('hidden'); fullRefresh();
+      });
+
+      regForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const password = document.getElementById('reg-pass').value;
+        if (!name || !email || !password) return;
+        const newId = 'PAT-' + String(db.patrons.length + 1).padStart(3, '0');
+        db.patrons.unshift({ id: newId, name, email, phone, password, status: 'pending', registered_at: todayISO() });
+        saveStore(); regForm.reset(); authModal.classList.add('hidden');
+        renderPortalTabs(); if (state.activeTab === 'registrations') renderPortalBody();
+        showToast(t('regNote'));
+      });
+
+      ['iso', 'top', 'door'].forEach(p => document.getElementById(`cam-${p}`).addEventListener('click', () => applyCameraPreset(p)));
+      document.getElementById('btn-zoom-in').addEventListener('click', () => { if (roam.active) finishRoamAndFocus(); camCtrl.desiredRadius = Math.max(3.5, camCtrl.desiredRadius - 2.4); });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => { if (roam.active) finishRoamAndFocus(); camCtrl.desiredRadius = Math.min(30, camCtrl.desiredRadius + 2.4); });
+      document.getElementById('btn-toggle-walls').addEventListener('click', () => { wallsGroup.visible = !wallsGroup.visible; });
+      document.getElementById('btn-toggle-cat-overlay').addEventListener('click', () => { state.showCategoryOverlay = !state.showCategoryOverlay; updateCellVisuals(); });
+      document.getElementById('btn-toggle-dim').addEventListener('click', () => { state.dimOthers = !state.dimOthers; updateCellVisuals(); });
+      document.getElementById('btn-exit-paint').addEventListener('click', () => { exitPaintMode(); setViewMode('portal'); renderPortalBody(); });
+      document.getElementById('btn-stop-roam').addEventListener('click', finishRoamAndFocus);
+      document.getElementById('btn-close-inspector').addEventListener('click', () => {
+        state.selectedCellKey = null; state.selectedBookId = null; state.selectedVolNo = null;
+        clearWalkPath(); updateCellVisuals(); renderInspector();
+      });
+
+
+      // ===== UPGRADE LAYER: 3D decor, lighting modes, quick find =====
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const L = (en, ar) => state.lang === 'ar' ? ar : en;
+      const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
+      const std = (o) => new THREE.MeshStandardMaterial(o);
+      const decor = new THREE.Group(); scene.add(decor);
+      function put(geo, mat, x, y, z, parent = decor) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+      const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const cyl = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 24);
+      const brass = std({ color: 0xC9A24E, metalness: 0.7, roughness: 0.3 });
+      const wood = std({ map: walnutGrainTex, roughness: 0.4 });
+      const leather = std({ color: 0x67343A, roughness: 0.6 });
+
+      // Geometric carpet with eight-point stars
+      const rugTex = tex(768, 512, (g, w, h) => {
+        g.fillStyle = '#5a2a31'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#d4be9d';
+        [14, 30, 54].forEach((p, i) => { g.lineWidth = i === 1 ? 8 : 3; g.strokeRect(p, p, w - 2 * p, h - 2 * p); });
+        for (let x = 128; x < w - 60; x += 128) for (let y = 128; y < h - 60; y += 128)
+          for (let k = 0; k < 2; k++) { g.save(); g.translate(x, y); g.rotate(k * Math.PI / 4); g.lineWidth = 3; g.strokeRect(-34, -34, 68, 68); g.restore(); }
+      });
+      const CX = 0.5, CZ = -0.9;
+      const rug = put(new THREE.PlaneGeometry(5, 3.3), std({ map: rugTex, roughness: 0.95 }), CX, 0.025, CZ);
+      rug.rotation.x = -Math.PI / 2;
+
+      // Reading table, chairs, banker lamps and open books
+      put(box(2.8, 0.08, 1.15), wood, CX, 0.76, CZ);
+      [-1.28, 1.28].forEach(x => [-0.46, 0.46].forEach(z => put(cyl(0.055, 0.04, 0.72), wood, CX + x, 0.38, CZ + z)));
+      [-0.8, 0, 0.8].forEach(x => [-1, 1].forEach(s => {
+        const z = CZ + s * 0.85;
+        put(box(0.46, 0.08, 0.44), leather, CX + x, 0.46, z);
+        put(box(0.46, 0.55, 0.06), wood, CX + x, 0.79, z + s * 0.21);
+        [-0.19, 0.19].forEach(a => [-0.18, 0.18].forEach(b => put(box(0.04, 0.43, 0.04), wood, CX + x + a, 0.22, z + b)));
+      }));
+      const lampLights = [];
+      [-0.75, 0.75].forEach(x => {
+        put(cyl(0.12, 0.14, 0.03), brass, CX + x, 0.815, CZ);
+        put(cyl(0.014, 0.014, 0.34), brass, CX + x, 0.99, CZ);
+        put(cyl(0.07, 0.17, 0.13), std({ color: 0x1f5c44, emissive: 0x1f5c44, emissiveIntensity: 0.4, roughness: 0.2 }), CX + x, 1.2, CZ);
+        const p = new THREE.PointLight(0xFFC477, 0.35, 4, 2); p.position.set(CX + x, 1.1, CZ); decor.add(p); lampLights.push(p);
+      });
+      const page = std({ color: 0xF6EFE2, roughness: 0.9 });
+      [-0.14, 0.14].forEach(dx => { put(box(0.28, 0.025, 0.38), page, CX + dx, 0.815, CZ + 0.22).rotation.z = dx > 0 ? 0.07 : -0.07; });
+
+      // Globe on a brass stand
+      const globe = put(new THREE.SphereGeometry(0.28, 32, 24), std({ map: tex(512, 256, (g, w, h) => {
+        g.fillStyle = '#365f6b'; g.fillRect(0, 0, w, h); g.fillStyle = '#b89a6a';
+        for (let i = 0; i < 70; i++) { g.beginPath(); g.ellipse((i * 137) % w, 50 + (i * 71) % 156, 8 + i % 23, 5 + i % 13, i, 0, 7); g.fill(); }
+      }), roughness: 0.45 }), 3.7, 0.98, CZ);
+      put(cyl(0.025, 0.025, 0.7), brass, 3.7, 0.36, CZ); put(cyl(0.22, 0.26, 0.05), wood, 3.7, 0.04, CZ);
+      put(new THREE.TorusGeometry(0.32, 0.012, 8, 48), brass, 3.7, 0.98, CZ);
+
+      // Gold-tooled book spines
+      const spineTex = tex(64, 256, (g) => {
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 256);
+        g.fillStyle = '#f3c96b'; [18, 30, 208, 226].forEach(y => g.fillRect(0, y, 64, 5));
+        g.strokeStyle = '#f3c96b'; g.lineWidth = 3; g.strokeRect(10, 70, 44, 80);
+      });
+      const baseRebuild = rebuildAllBookMeshes;
+      rebuildAllBookMeshes = function () {
+        baseRebuild();
+        cellRegistry.forEach(e => e.booksGroup.children.forEach(m => { m.material.map = spineTex; m.material.needsUpdate = true; }));
+      };
+
+      // Floating dust motes
+      const dustPos = new Float32Array(450);
+      for (let i = 0; i < 450; i += 3) { dustPos[i] = Math.random() * 9 - 4; dustPos[i + 1] = Math.random() * 3; dustPos[i + 2] = Math.random() * 7 - 4.5; }
+      const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xFFE2A8, size: 0.025, transparent: true, opacity: 0.5, depthWrite: false }));
+      if (!calm) decor.add(dust);
+
+      // Evening mode, auto tour, snapshot
+      const baseLights = scene.children.filter(o => o.isLight).map(o => [o, o.intensity]);
+      let night = false, tour = false;
+      const tools = document.getElementById('btn-zoom-in').parentElement;
+      function tool(icon, label, fn) {
+        const b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
+        b.className = 'w-9 h-9 rounded-lg glass-dark text-[#D4BE9D] flex items-center justify-center';
+        b.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i>`; b.onclick = () => fn(b); tools.appendChild(b);
+      }
+      tool('moon', 'Evening light', b => {
+        night = !night; b.setAttribute('aria-pressed', night);
+        baseLights.forEach(([l, i]) => { l.intensity = night ? i * 0.32 : i; });
+        lampLights.forEach(p => { p.intensity = night ? 1.6 : 0.35; });
+        viewerSection.style.background = night ? '#0d1220' : 'radial-gradient(circle at 50% 35%, #473933 0%, #241C19 78%)';
+      });
+      tool('rotate-3d', 'Auto tour', b => { tour = !tour; b.setAttribute('aria-pressed', tour); });
+      tool('camera', 'Save snapshot', () => { renderer.render(scene, camera); const a = document.createElement('a'); a.download = 'makthaba-3d.png'; a.href = canvas.toDataURL(); a.click(); });
+      canvas.addEventListener('pointerdown', () => { tour = false; });
+      (function extras() {
+        requestAnimationFrame(extras);
+        if (state.viewMode !== '3d') return;
+        if (tour && !roam.active) camCtrl.desiredTheta += 0.002;
+        if (!calm) { globe.rotation.y += 0.004; dust.rotation.y = Math.sin(performance.now() / 9000) * 0.08; }
+      })();
+
+      // Quick find, shelf status and export
+      const dlg = document.createElement('dialog'); dlg.id = 'qf'; document.body.appendChild(dlg);
+      const opener = document.createElement('button'); opener.type = 'button'; opener.setAttribute('aria-label', 'Quick find');
+      opener.title = 'Quick find ( / )';
+      opener.className = 'px-2.5 py-1.5 rounded-lg bg-[#3F322D] text-[#D4BE9D] border border-[#D4BE9D]/30';
+      opener.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i>';
+      document.getElementById('btn-lang-toggle').before(opener);
+      function openFind() {
+        const vols = db.books.flatMap(b => b.volumes);
+        const free = vols.filter(v => v.status === 'available').length;
+        const late = db.loans.filter(x => !x.return_date && x.due_date < todayISO()).length;
+        dlg.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        dlg.innerHTML = `<input id="qf-q" type="search" aria-label="${L('Search', 'بحث')}" placeholder="${L('Title, author or book ID', 'العنوان أو المؤلف أو الرقم')}">
+          <p>${db.books.length} ${L('titles', 'عنوان')}، ${free}/${vols.length} ${L('volumes available', 'مجلد متاح')}${state.role === 'admin' ? `، ${late} ${L('overdue', 'متأخر')}` : ''}</p>
+          <ul id="qf-list"></ul>
+          <div>${state.role === 'admin' ? `<button type="button" id="qf-csv">${L('Export catalog (CSV)', 'تصدير الفهرس')}</button>` : ''}<button type="button" id="qf-x">${L('Close', 'إغلاق')}</button></div>`;
+        const q = dlg.querySelector('#qf-q'), list = dlg.querySelector('#qf-list');
+        const show = () => {
+          const s = q.value.trim().toLowerCase();
+          const hits = db.books.filter(b => `${b.title} ${b.author} ${b.book_id}`.toLowerCase().includes(s)).slice(0, 8);
+          list.innerHTML = hits.map(b => `<li><button type="button" data-id="${escapeHtml(b.book_id)}"><b>${escapeHtml(b.title)}</b><span>${escapeHtml(b.author)}</span></button></li>`).join('') || `<li>${L('No match. Try a shorter word.', 'لا توجد نتائج')}</li>`;
+        };
+        q.oninput = show; show();
+        list.onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; const book = getBook(b.dataset.id); if (!book.volumes.length) return; dlg.close(); locateBookVolumeIn3D(book.book_id, book.volumes[0].vol_no, true); };
+        dlg.querySelector('#qf-x').onclick = () => dlg.close();
+        const csv = dlg.querySelector('#qf-csv');
+        if (csv) csv.onclick = () => {
+          const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+          const rows = [['ID', 'Title', 'Author', 'Volume', 'Shelf', 'Row', 'Status']];
+          db.books.forEach(b => b.volumes.forEach(v => rows.push([b.book_id, b.title, b.author, v.vol_no, v.shelf_id, v.row, v.status])));
+          const a = document.createElement('a'); a.download = 'makthaba-catalog.csv';
+          a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' })); a.click();
+        };
+        dlg.showModal(); q.focus();
+      }
+      opener.onclick = openFind;
+      document.addEventListener('keydown', e => { if (e.key === '/' && !dlg.open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); openFind(); } });
+
+      // Redraw the 3D door sign once Amiri has loaded
+      document.fonts.load("700 40px Amiri", "الباب").then(() => {
+        const fresh = makeLabelSprite('الباب', 'rgba(103, 52, 58, 0.94)', '#EDE2CF', 2.4, 0.62);
+        const c = fresh.material.map.image, g = c.getContext('2d');
+        g.fillStyle = '#67343A'; g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#EDE2CF'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `700 ${Math.round(c.height * 0.5)}px Amiri`; g.fillText('DOOR / الباب', c.width / 2, c.height / 2);
+        fresh.material.map.needsUpdate = true;
+        doorLabel.material = fresh.material;
+      });
+
+      // ===== Main categories and sub-categories =====
+      const GROUPS = [
+        ['العقيدة والفرق', 'Creed & Sects', 1, 2],
+        ['القرآن وعلومه', 'Quran & Quranic Sciences', 3, 5],
+        ['الحديث وعلومه', 'Hadith & Hadith Sciences', 6, 10],
+        ['أصول الفقه والمنطق', 'Principles of Jurisprudence & Logic', 11, 13],
+        ['الفقه والفتاوى', 'Jurisprudence & Fatwas', 14, 22],
+        ['الرقائق والسلوك', 'Spirituality, Etiquette & Remembrances', 23, 23],
+        ['السيرة والتاريخ والجغرافيا', 'Biography, History & Geography', 24, 28],
+        ['اللغة العربية والأدب', 'Arabic Language & Literature', 29, 35],
+        ['العلوم العامة والفهارس', 'General Works, Indexes & Other Sciences', 36, 40]
+      ];
+      const openGroups = new Set();
+      function groupOf(c) {
+        if (Number.isInteger(c.group) && GROUPS[c.group]) return c.group;
+        const n = Number(String(c.id).slice(4));
+        const i = GROUPS.findIndex(g => n >= g[2] && n <= g[3]);
+        return i < 0 ? GROUPS.length - 1 : i;
+      }
+      const groupName = i => GROUPS[i][state.lang === 'ar' ? 0 : 1];
+      const subsOf = i => db.categories.filter(c => groupOf(c) === i);
+      const inFilter = (catId, f) => f.startsWith('G:') ? groupOf(getCategory(catId)) === Number(f.slice(2)) : catId === f;
+      function groupedOptions(selected, withAll) {
+        const opt = (v, label) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+        return GROUPS.map((g, i) => `<optgroup label="${i + 1}. ${escapeHtml(groupName(i))}">${withAll ? opt('G:' + i, (state.lang === 'ar' ? 'كل ' : 'All of ') + groupName(i)) : ''}${subsOf(i).map(c => opt(c.id, catDisplayName(c))).join('')}</optgroup>`).join('');
+      }
+      function groupDirectory() {
+        const count = f => db.books.filter(b => inFilter(b.category_id, f)).length;
+        const chip = (id, label) => `<button type="button" data-quick-cat="${id}" aria-pressed="${state.filterCategory === id}" class="cat-chip"><span>${escapeHtml(label)}</span><small>${count(id)}</small></button>`;
+        return `<div class="cat-groups">${GROUPS.map((g, i) => {
+          const f = state.filterCategory;
+          const open = state.showAllCats || openGroups.has(i) || (f !== 'ALL' && (f === 'G:' + i || subsOf(i).some(c => c.id === f)));
+          return `<details data-group="${i}" ${open ? 'open' : ''}><summary><b>${i + 1}. ${g[0]}</b><span>${g[1]}</span><small>${count('G:' + i)} ${t('booksWord')}</small></summary>
+            <div>${chip('G:' + i, state.lang === 'ar' ? 'الكل' : 'All')}${subsOf(i).map(c => chip(c.id, catDisplayName(c))).join('')}</div></details>`;
+        }).join('')}</div>`;
+      }
+      document.addEventListener('click', e => {
+        const sum = e.target.closest('.cat-groups summary');
+        if (!sum) return;
+        const d = sum.parentElement, i = Number(d.dataset.group);
+        if (d.open) openGroups.delete(i); else openGroups.add(i);
+      });
+
+      // Add Book dropdown, grouped
+      const baseAddBook = renderAddBookView;
+      renderAddBookView = function (container) {
+        baseAddBook(container);
+        container.querySelectorAll('select').forEach(sel => {
+          if (![...sel.options].some(o => o.value === 'cat-01')) return;
+          const value = sel.value;
+          sel.innerHTML = groupedOptions(value, false);
+        });
+      };
+      // Admin category view: headings per group + group picker for new sub-categories
+      const baseCatView = renderCategoriesView;
+      renderCategoriesView = function (container) {
+        baseCatView(container);
+        const first = container.querySelector('[data-paint-cat]');
+        if (first) {
+          const grid = first.closest('.grid');
+          const cards = new Map([...grid.children].map(el => [el.querySelector('[data-paint-cat]').dataset.paintCat, el]));
+          GROUPS.forEach((g, i) => {
+            const h = document.createElement('h4');
+            h.className = 'col-span-full text-sm font-bold text-[#67343A] border-b border-[#D4BE9D] pt-3 pb-1';
+            h.textContent = `${i + 1}. ${groupName(i)}`;
+            grid.appendChild(h);
+            subsOf(i).forEach(c => grid.appendChild(cards.get(c.id)));
+          });
+        }
+        const form = container.querySelector('#add-cat-form');
+        const pick = document.createElement('select');
+        pick.setAttribute('aria-label', 'Main category');
+        pick.className = 'bg-[#EDE2CF] border border-[#9A704F]/60 rounded-xl px-3 py-2 text-sm';
+        pick.innerHTML = GROUPS.map((g, i) => `<option value="${i}">${escapeHtml(groupName(i))}</option>`).join('');
+        form.insertBefore(pick, form.lastElementChild);
+        // Capture phase runs before the original submit handler saves the new category
+        form.parentElement.addEventListener('submit', () => {
+          const before = db.categories.length, group = Number(pick.value);
+          setTimeout(() => { if (db.categories.length > before) { db.categories[db.categories.length - 1].group = group; saveStore(); renderCategoriesView(container); } });
+        }, true);
+      };
+
+
+      // =========================================================
+      // 10. SUPABASE LIVE CLOUD BACKEND + MEMBER ID AUTH LAYER
+      // =========================================================
+      // Paste your Supabase Project URL & Public Anon Key below before deploying to Vercel:
+      const SUPABASE_URL = 'https://fjyndjnddjiotixajiny.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs';
+      const IS_CLOUD = Boolean(
+        window.supabase &&
+        SUPABASE_URL && !SUPABASE_URL.includes('https://fjyndjnddjiotixajiny.supabase.co') &&
+        SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs')
+      );
+      const sb = IS_CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      // Update login label for Member ID or Email in both languages
+      I18N.en.email = 'Member ID or Email';
+      I18N.ar.email = 'رقم العضوية أو البريد الإلكتروني';
+
+      const btnSignOut = document.getElementById('btn-sign-out');
+
+      if (IS_CLOUD) {
+        // Production Lock-down: hide all demo role-switching controls!
+        ['btn-switch-role', 'btn-switch-role-mobile', 'demo-access-box'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        // Start logged out as Guest Patron until signed in with Member ID / Email
+        state.role = 'patron';
+        state.currentUser = null;
+      }
+
+      async function syncFromCloud() {
+        if (!IS_CLOUD) return;
+        const [catsRes, cellsRes, booksRes, volsRes] = await Promise.all([
+          sb.from('categories').select('*').order('id'),
+          sb.from('cell_categories').select('*'),
+          sb.from('books').select('*').order('created_at', { ascending: false }),
+          sb.from('book_volumes').select('*').order('vol_no')
+        ]);
+
+        if (catsRes.data && catsRes.data.length > 0) {
+          db.categories = catsRes.data.map(c => ({
+            id: c.id, name: c.name, name_ar: c.name_ar || c.name,
+            color: c.color || '#67343A', group: Number.isInteger(c.group_index) ? c.group_index : 8
+          }));
+        }
+        db.cellCategories = Object.fromEntries((cellsRes.data || []).map(r => [r.cell_key, r.category_id]));
+        db.books = (booksRes.data || []).map(b => ({
+          book_id: b.book_id, title: b.title, author: b.author,
+          language: b.language, category_id: b.category_id,
+          volumes: (volsRes.data || [])
+            .filter(v => v.book_id === b.book_id)
+            .map(v => ({ id: v.id, vol_no: v.vol_no, shelf_id: v.shelf_id, row: v.row_num, status: v.status }))
+        }));
+
+        if (state.currentUser) {
+          const loansRes = await sb.from('loans').select('*').order('loan_id', { ascending: false });
+          db.loans = (loansRes.data || []).map(l => ({
+            loan_id: 'LN-' + l.loan_id, raw_id: l.loan_id,
+            book_id: l.book_id, vol_no: l.vol_no, volume_id: l.volume_id,
+            patron_id: l.patron_id, checkout_date: l.checkout_date,
+            due_date: l.due_date, return_date: l.return_date, fine: l.fine_amount || 0
+          }));
+          if (state.role === 'admin') {
+            const patsRes = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+            db.patrons = (patsRes.data || []).map(p => ({
+              id: p.id, member_id: p.member_id, name: p.full_name,
+              email: p.email, phone: p.phone || '', status: p.status,
+              registered_at: (p.created_at || '').slice(0, 10)
+            }));
+          } else {
+            db.patrons = [];
+          }
+        } else {
+          db.loans = [];
+          db.patrons = [];
+        }
+
+        btnSignOut.classList.toggle('hidden', !state.currentUser);
+        rebuildAllBookMeshes();
+        updateCellVisuals();
+        fullRefresh();
+      }
+
+      async function restoreCloudSession() {
+        if (!IS_CLOUD) return;
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          const { data: prof } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+          if (prof && prof.status === 'approved') {
+            state.role = prof.role;
+            state.currentUser = {
+              id: prof.id, member_id: prof.member_id,
+              name: `${prof.full_name} (${prof.member_id})`,
+              email: prof.email, role: prof.role
+            };
+          } else {
+            await sb.auth.signOut();
+            state.role = 'patron';
+            state.currentUser = null;
+          }
+        }
+        await syncFromCloud();
+      }
+
+      btnSignOut.addEventListener('click', async () => {
+        if (IS_CLOUD) await sb.auth.signOut();
+        exitPaintMode();
+        state.role = 'patron';
+        state.currentUser = null;
+        state.activeTab = 'catalog';
+        btnSignOut.classList.add('hidden');
+        if (IS_CLOUD) await syncFromCloud();
+        else fullRefresh();
+        showToast(state.lang === 'ar' ? 'تم تسجيل الخروج' : 'Signed out');
+      });
+
+      // Cloud-aware Login (Member ID e.g. PAT-001 / ADM-01 OR Email)
+      if (IS_CLOUD) {
+        const freshLogin = loginForm.cloneNode(true);
+        loginForm.parentNode.replaceChild(freshLogin, loginForm);
+        const cloudLoginErr = freshLogin.querySelector('#login-error');
+
+        freshLogin.addEventListener('submit', async e => {
+          e.preventDefault();
+          cloudLoginErr.classList.add('hidden');
+          const identifier = freshLogin.querySelector('#login-email').value.trim();
+          const password = freshLogin.querySelector('#login-pass').value;
+
+          const { data: rows, error: rpcErr } = await sb.rpc('get_email_for_login', { p_identifier: identifier });
+          const match = rows && rows[0];
+          if (rpcErr || !match) {
+            cloudLoginErr.textContent = t('errInvalidLogin');
+            cloudLoginErr.classList.remove('hidden');
+            return;
+          }
+          if (match.status === 'pending') {
+            cloudLoginErr.textContent = t('errPendingLogin');
+            cloudLoginErr.classList.remove('hidden');
+            return;
+          }
+          if (match.status === 'rejected') {
+            cloudLoginErr.textContent = t('errRejectedLogin');
+            cloudLoginErr.classList.remove('hidden');
+            return;
+          }
+
+          const { data, error } = await sb.auth.signInWithPassword({ email: match.email, password });
+          if (error) {
+            cloudLoginErr.textContent = t('errInvalidLogin');
+            cloudLoginErr.classList.remove('hidden');
+            return;
+          }
+          const { data: prof } = await sb.from('profiles').select('*').eq('id', data.user.id).single();
+          state.role = prof.role;
+          state.currentUser = {
+            id: prof.id, member_id: prof.member_id,
+            name: `${prof.full_name} (${prof.member_id})`,
+            email: prof.email, role: prof.role
+          };
+          state.activeTab = 'catalog';
+          authModal.classList.add('hidden');
+          freshLogin.reset();
+          await syncFromCloud();
+          showToast(state.lang === 'ar' ? `أهلاً ${prof.full_name} (${prof.member_id})` : `Welcome ${prof.full_name} (${prof.member_id})`);
+        });
+
+        // Cloud-aware Patron Registration (auto-generates PAT-XXX with status='pending')
+        const freshReg = regForm.cloneNode(true);
+        regForm.parentNode.replaceChild(freshReg, regForm);
+        freshReg.addEventListener('submit', async e => {
+          e.preventDefault();
+          const name = freshReg.querySelector('#reg-name').value.trim();
+          const email = freshReg.querySelector('#reg-email').value.trim().toLowerCase();
+          const phone = freshReg.querySelector('#reg-phone').value.trim();
+          const password = freshReg.querySelector('#reg-pass').value;
+          if (!name || !email || !password) return;
+          const { error } = await sb.auth.signUp({
+            email, password,
+            options: { data: { full_name: name, phone } }
+          });
+          if (error) { showToast(error.message); return; }
+          await sb.auth.signOut();
+          freshReg.reset();
+          authModal.classList.add('hidden');
+          showToast(t('regNote'));
+        });
+
+        // Override local write handlers with live Supabase writes
+        const localHandleCellClick = handleCellClick;
+        handleCellClick = async function (shelfId, row) {
+          const key = cellKey(shelfId, row);
+          if (state.role === 'admin' && state.paintCategoryId) {
+            if (db.cellCategories[key] === state.paintCategoryId) {
+              await sb.from('cell_categories').delete().eq('cell_key', key);
+              delete db.cellCategories[key];
+            } else {
+              await sb.from('cell_categories').upsert({ cell_key: key, category_id: state.paintCategoryId });
+              db.cellCategories[key] = state.paintCategoryId;
+            }
+            updateCellVisuals();
+            showToast(`${shelfId} · ${t('rowWord')} ${row}`);
+            return;
+          }
+          localHandleCellClick(shelfId, row);
+        };
+
+        bookAndLocateVolume = async function (bookId, volNo) {
+          if (!state.currentUser) {
+            showToast(state.lang === 'ar' ? 'يرجى تسجيل الدخول برقم عضويتك لحجز الكتاب' : 'Please sign in with your Member ID to book a volume');
+            setAuthTab('login');
+            authModal.classList.remove('hidden');
+            return;
+          }
+          const book = getBook(bookId);
+          const vol = book && book.volumes.find(v => v.vol_no === volNo);
+          if (!vol || vol.status !== 'available') { locateBookVolumeIn3D(bookId, volNo, true); return; }
+          const outDate = todayISO();
+          const { error: vErr } = await sb.from('book_volumes').update({ status: 'checked_out' }).eq('id', vol.id);
+          if (vErr) { showToast(vErr.message); return; }
+          await sb.from('loans').insert({
+            book_id: book.book_id, vol_no: vol.vol_no, volume_id: vol.id,
+            patron_id: state.currentUser.id, checkout_date: outDate, due_date: addDaysISO(outDate, 14)
+          });
+          await syncFromCloud();
+          showToast(state.lang === 'ar' ? `تم حجز "${book.title}"` : `Booked "${book.title}" (${t('volShort')}${vol.vol_no})`);
+          locateBookVolumeIn3D(book.book_id, vol.vol_no, true);
+        };
+
+        // Intercept Admin DOM mutations (Delete Book, Add Book, Categories, Approvals, Circulation) in Cloud Mode
+        const portalBodyEl = document.getElementById('portal-body');
+        portalBodyEl.addEventListener('click', async e => {
+          const delBook = e.target.closest('[data-del-book]');
+          if (delBook) {
+            e.stopImmediatePropagation();
+            const bid = delBook.dataset.delBook;
+            await sb.from('books').delete().eq('book_id', bid);
+            await syncFromCloud();
+            showToast(`${t('deleteBook')}: ${bid}`);
+            return;
+          }
+          const delCat = e.target.closest('[data-del-cat]');
+          if (delCat) {
+            e.stopImmediatePropagation();
+            if (db.categories.length <= 1) return;
+            await sb.from('categories').delete().eq('id', delCat.dataset.delCat);
+            await syncFromCloud();
+            return;
+          }
+          const appPat = e.target.closest('[data-approve-pat]');
+          if (appPat) {
+            e.stopImmediatePropagation();
+            await sb.from('profiles').update({ status: 'approved' }).eq('id', appPat.dataset.approvePat);
+            await syncFromCloud();
+            showToast(t('approve'));
+            return;
+          }
+          const rejPat = e.target.closest('[data-reject-pat]');
+          if (rejPat) {
+            e.stopImmediatePropagation();
+            await sb.from('profiles').update({ status: 'rejected' }).eq('id', rejPat.dataset.rejectPat);
+            await syncFromCloud();
+            showToast(t('reject'));
+            return;
+          }
+          const intakeBtn = e.target.closest('[data-intake-loan]');
+          if (intakeBtn) {
+            e.stopImmediatePropagation();
+            const loan = db.loans.find(l => l.loan_id === intakeBtn.dataset.intakeLoan);
+            if (!loan) return;
+            const retDate = todayISO();
+            const fine = calcFine(loan.due_date, retDate);
+            await sb.from('loans').update({ return_date: retDate, fine_amount: fine }).eq('loan_id', loan.raw_id);
+            if (loan.volume_id) await sb.from('book_volumes').update({ status: 'available' }).eq('id', loan.volume_id);
+            await syncFromCloud();
+            showToast(`${t('returnedLabel')}${fine > 0 ? ` · ₹${fine}` : ''}`);
+          }
+        }, true);
+
+        portalBodyEl.addEventListener('submit', async e => {
+          if (e.target.id === 'admin-add-book-form') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            const book_id = document.getElementById('f-book-id').value.trim();
+            const title = document.getElementById('f-title').value.trim();
+            const author = document.getElementById('f-author').value.trim();
+            const language = document.getElementById('f-lang').value.trim() || 'Arabic';
+            const category_id = document.getElementById('f-cat').value;
+            const sh = portalBodyEl.querySelectorAll('.vol-shelf'), rw = portalBodyEl.querySelectorAll('.vol-row');
+            const { error: bErr } = await sb.from('books').insert({ book_id, title, author, language, category_id });
+            if (bErr) { showToast(bErr.message); return; }
+            const volRows = [];
+            for (let i = 0; i < sh.length; i++) volRows.push({ book_id, vol_no: i + 1, shelf_id: sh[i].value, row_num: Number(rw[i].value), status: 'available' });
+            await sb.from('book_volumes').insert(volRows);
+            state.draftVolumesCount = 1;
+            state.activeTab = 'catalog';
+            await syncFromCloud();
+            locateBookVolumeIn3D(book_id, 1, true);
+          } else if (e.target.id === 'add-cat-form') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            const name = document.getElementById('new-cat-name').value.trim();
+            const color = document.getElementById('new-cat-color').value;
+            const pick = e.target.querySelector('select[aria-label="Main category"]');
+            const group_index = pick ? Number(pick.value) : 8;
+            if (!name) return;
+            await sb.from('categories').insert({ id: 'cat-' + Date.now(), name, name_ar: name, color, group_index });
+            await syncFromCloud();
+            showToast(name);
+          } else if (e.target.id === 'issue-form') {
+            e.preventDefault(); e.stopImmediatePropagation();
+            const patron_id = document.getElementById('iss-patron').value;
+            const val = document.getElementById('iss-vol').value;
+            const days = Math.max(1, Number(document.getElementById('iss-days').value) || 14);
+            const [book_id, vStr] = val.split('::');
+            const vol_no = Number(vStr);
+            const book = getBook(book_id), vol = book && book.volumes.find(v => v.vol_no === vol_no);
+            if (!vol) return;
+            const outDate = todayISO();
+            await sb.from('book_volumes').update({ status: 'checked_out' }).eq('id', vol.id);
+            await sb.from('loans').insert({ book_id, vol_no, volume_id: vol.id, patron_id, checkout_date: outDate, due_date: addDaysISO(outDate, days) });
+            await syncFromCloud();
+            showToast(`${t('issueBtn')}: ${book.title}`);
+          }
+        }, true);
+      }
+
+      rebuildAllBookMeshes();
+      updateCellVisuals();
+      fullRefresh();
+      if (IS_CLOUD) restoreCloudSession();
+      animate(performance.now());
+    })();
+  </script>
+</body>
+</html>
