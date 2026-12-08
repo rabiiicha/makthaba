@@ -3079,11 +3079,11 @@
       // 10. SUPABASE LIVE CLOUD BACKEND + MEMBER ID AUTH LAYER
       // =========================================================
       // Paste your Supabase Project URL & Public Anon Key below before deploying to Vercel:
-          const SUPABASE_URL = 'https://fjyndjnddjiotixajiny.supabase.co';
+          const SUPABASE_URL = 'https://fjyndjnddjiotixajiny.supabase.co/rest/v1/';
       const SUPABASE_ANON_KEY = 'sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs';
       const IS_CLOUD = Boolean(
         window.supabase &&
-        SUPABASE_URL && !SUPABASE_URL.includes('https://fjyndjnddjiotixajiny.supabase.co') &&
+        SUPABASE_URL && !SUPABASE_URL.includes('https://fjyndjnddjiotixajiny.supabase.co/rest/v1/') &&
         SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs')
       );
       const sb = IS_CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
