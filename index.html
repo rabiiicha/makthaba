@@ -179,6 +179,86 @@
     .cat-chip { box-shadow: 0 3px 8px rgba(5,31,32,.12), inset 0 1px 0 rgba(255,255,255,.6); }
     #qf { border-radius: 28px; }
   </style>
+
+  <style>
+    /* ===== 3D VIEWER: ORIGINAL HERITAGE WALNUT / OXBLOOD / GOLD THEME ===== */
+    #viewer-3d-section {
+      --v-walnut: #302622;
+      --v-walnut-deep: #1C1512;
+      --v-oxblood: #67343A;
+      --v-oxblood-hover: #7D3F46;
+      --v-tobacco: #9A704F;
+      --v-aged: #D4BE9D;
+      --v-parchment: #EDE2CF;
+      --v-parchment-lt: #F6EFE2;
+    }
+    #viewer-3d-section .glass-dark {
+      background: linear-gradient(160deg, rgba(48,38,34,0.93), rgba(26,19,16,0.94)) !important;
+      border: 1px solid rgba(212,190,157,0.32) !important;
+      color: #EDE2CF !important;
+      box-shadow: 0 10px 26px rgba(10,7,5,0.48), inset 0 1px 0 rgba(237,226,207,0.16) !important;
+    }
+    #viewer-3d-section .glass-warm {
+      background: rgba(237,226,207,0.95) !important;
+      border: 1px solid rgba(154,112,79,0.5) !important;
+      color: #302622 !important;
+      box-shadow: 0 16px 38px rgba(15,10,8,0.48), inset 0 1px 0 rgba(255,250,240,0.75) !important;
+    }
+    #viewer-3d-section button[aria-pressed="true"] {
+      background: #67343A !important;
+      color: #EDE2CF !important;
+      border-color: rgba(212,190,157,0.6) !important;
+    }
+    #viewer-3d-section .cam-btn.active-cam {
+      background: #67343A !important;
+      color: #EDE2CF !important;
+      font-weight: 700 !important;
+    }
+    #viewer-3d-section .cam-btn:not(.active-cam) {
+      color: #D4BE9D !important;
+    }
+    #viewer-3d-section .cam-btn:not(.active-cam):hover {
+      background: rgba(154,112,79,0.3) !important;
+    }
+    #viewer-3d-section #tools-3d button {
+      color: #D4BE9D !important;
+    }
+    #viewer-3d-section #tools-3d button:hover {
+      background: #67343A !important;
+      color: #EDE2CF !important;
+    }
+    #viewer-3d-section #inspector-card > div:first-child {
+      background: linear-gradient(180deg, #3D2F2A, #261D19) !important;
+      color: #EDE2CF !important;
+    }
+    #viewer-3d-section #insp-body .bg-\[\#EAF7EC\] {
+      background: #F6EFE2 !important;
+      border-color: #D4BE9D !important;
+    }
+    #viewer-3d-section #insp-body .text-\[\#3F7A63\] { color: #7C5638 !important; }
+    #viewer-3d-section #insp-body .text-\[\#0B2B26\] { color: #302622 !important; }
+    #viewer-3d-section #insp-body .text-\[\#235347\] { color: #67343A !important; }
+    #viewer-3d-section #insp-body .bg-\[\#235347\] { background-color: #67343A !important; color: #EDE2CF !important; }
+    #viewer-3d-section #insp-body .bg-\[\#DAF1DE\] { background-color: #EDE2CF !important; border-color: #C4A982 !important; color: #302622 !important; }
+    #viewer-3d-section #in3d-search {
+      background: rgba(34,26,22,0.92) !important;
+      color: #EDE2CF !important;
+      border: 1px solid rgba(212,190,157,0.38) !important;
+    }
+    #viewer-3d-section #in3d-search::placeholder { color: rgba(212,190,157,0.68); }
+    #viewer-3d-section #in3d-results {
+      background: rgba(30,23,20,0.96);
+      border: 1px solid rgba(212,190,157,0.35);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+    }
+    #viewer-3d-section #in3d-results button:hover { background: rgba(103,52,58,0.55); }
+    #minimap-3d canvas { display: block; border-radius: 12px; cursor: pointer; }
+    @media (max-width: 639px) {
+      #viewer-3d-section:has(#inspector-card:not(.hidden)) #minimap-3d,
+      #viewer-3d-section:has(#inspector-card:not(.hidden)) #walk-pad { display: none !important; }
+    }
+  </style>
 </head>
 
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-[#DAF1DE] text-[#0B2B26]">
@@ -246,73 +326,106 @@
     <!-- ====================================================== -->
     <!-- VIEW 2: INTERACTIVE 3D REAL-WOOD LIBRARY VIEWER        -->
     <!-- ====================================================== -->
-    <section id="viewer-3d-section" class="hidden h-full w-full relative overflow-hidden" style="background: radial-gradient(circle at 50% 35%, #235347 0%, #051F20 78%);">
+    <section id="viewer-3d-section" class="hidden h-full w-full relative overflow-hidden" style="background: radial-gradient(circle at 50% 35%, #4A382E 0%, #1C1512 80%);">
       <canvas id="three-canvas"></canvas>
 
       <!-- Hover Tooltip -->
       <div id="hover-tooltip" class="hidden pointer-events-none fixed z-30 px-3 py-1.5 rounded-xl glass-dark text-xs shadow-xl">
-        <div id="hover-title" class="font-bold text-[#8EB69B]"></div>
-        <div id="hover-sub" class="text-[11px] text-[#DAF1DE]/90"></div>
+        <div id="hover-title" class="font-bold text-[#D4BE9D]"></div>
+        <div id="hover-sub" class="text-[11px] text-[#EDE2CF]/90"></div>
       </div>
 
-      <!-- Top-Start Back Button & Camera Presets -->
-      <div class="absolute top-3 start-3 z-20 flex flex-wrap items-center gap-2">
-        <button id="btn-back-portal" type="button" class="px-3 py-1.5 rounded-xl glass-dark hover:bg-[#235347] text-xs font-bold text-[#DAF1DE] flex items-center gap-1.5 shadow-lg transition">
-          <i data-lucide="arrow-left" class="w-4 h-4 text-[#8EB69B]"></i>
+      <!-- Top-Start Back Button, Camera Presets & In-3D Search -->
+      <div class="absolute top-3 start-3 end-3 sm:end-auto z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+        <button id="btn-back-portal" type="button" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-dark hover:bg-[#67343A] text-xs font-bold text-[#EDE2CF] flex items-center gap-1.5 shadow-lg transition">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-[#D4BE9D]"></i>
           <span id="lbl-back-portal">Back to Portal</span>
         </button>
 
-        <div class="glass-dark rounded-xl p-1 flex items-center gap-1 shadow-lg">
-          <button id="cam-iso" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#235347] text-[#DAF1DE] transition">Isometric</button>
-          <button id="cam-top" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#8EB69B] hover:bg-[#3F7A63]/30 transition">Sky View</button>
-          <button id="cam-door" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#8EB69B] hover:bg-[#3F7A63]/30 transition">Door View</button>
+        <div class="pointer-events-auto glass-dark rounded-xl p-1 flex items-center gap-1 shadow-lg overflow-x-auto max-w-full">
+          <button id="cam-iso" type="button" class="cam-btn active-cam px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap">Isometric</button>
+          <button id="cam-top" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium transition whitespace-nowrap">Sky View</button>
+          <button id="cam-door" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium transition whitespace-nowrap">Door View</button>
+          <button id="cam-table" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-medium transition whitespace-nowrap">Reading Table</button>
+        </div>
+
+        <!-- In-3D Quick Book & Shelf Jump -->
+        <div id="in3d-search-wrap" class="pointer-events-auto relative w-48 sm:w-60">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4BE9D] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="in3d-search" type="search" autocomplete="off" placeholder="Find book or shelf..." class="w-full py-1.5 ps-8 pe-3 text-xs focus:outline-none" />
+          <div id="in3d-results" class="hidden absolute top-full mt-1.5 start-0 w-72 max-w-[85vw] max-h-64 overflow-y-auto custom-scroll p-1.5 z-30"></div>
         </div>
       </div>
 
       <!-- Paint-Category Banner -->
-      <div id="paint-banner" class="hidden absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-20 glass-dark border-[#8EB69B]/50 rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
+      <div id="paint-banner" class="hidden absolute top-16 sm:top-14 left-1/2 -translate-x-1/2 z-20 glass-dark rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
         <span id="paint-swatch" class="w-3 h-3 rounded-full inline-block shrink-0"></span>
-        <span id="paint-banner-text" class="font-medium text-[#DAF1DE]"></span>
-        <button id="btn-exit-paint" type="button" class="px-2.5 py-0.5 rounded-full bg-[#235347] text-[#DAF1DE] font-bold text-[11px]">Done</button>
+        <span id="paint-banner-text" class="font-medium text-[#EDE2CF]"></span>
+        <button id="btn-exit-paint" type="button" class="px-2.5 py-0.5 rounded-full bg-[#67343A] text-[#EDE2CF] font-bold text-[11px]">Done</button>
       </div>
 
       <!-- Roaming Banner -->
-      <div id="roam-banner" class="hidden absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-20 glass-dark border-[#8EB69B]/50 rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#8EB69B] animate-pulse shrink-0"></span>
-        <span id="roam-text" class="font-semibold text-[#DAF1DE]"></span>
-        <button id="btn-stop-roam" type="button" class="px-2.5 py-0.5 rounded-full bg-[#235347] hover:bg-[#3F7A63] text-[11px] text-[#DAF1DE]">Skip</button>
+      <div id="roam-banner" class="hidden absolute top-16 sm:top-14 left-1/2 -translate-x-1/2 z-20 glass-dark rounded-full px-4 py-1.5 text-xs flex items-center gap-2.5 shadow-2xl">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#D4BE9D] animate-pulse shrink-0"></span>
+        <span id="roam-text" class="font-semibold text-[#EDE2CF]"></span>
+        <button id="btn-stop-roam" type="button" class="px-2.5 py-0.5 rounded-full bg-[#67343A] hover:bg-[#9A704F] text-[11px] text-[#EDE2CF]">Skip</button>
+      </div>
+
+      <!-- Interactive 2D Floor-Plan Mini-Map -->
+      <div id="minimap-3d" class="absolute bottom-12 start-3 z-10 glass-dark rounded-2xl p-2 shadow-2xl hidden sm:block">
+        <div class="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-[#D4BE9D]">
+          <span id="minimap-label">Floor Plan · Click Shelf</span>
+          <span id="minimap-pos" class="opacity-75 font-mono">138 cells</span>
+        </div>
+        <canvas id="minimap-canvas" width="184" height="142"></canvas>
+      </div>
+
+      <!-- On-Screen First-Person Walk Pad (visible in Walk Mode) -->
+      <div id="walk-pad" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-20 glass-dark rounded-2xl p-2 flex items-center gap-1.5 shadow-2xl">
+        <button type="button" data-walk="left" class="w-9 h-9 rounded-full bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] flex items-center justify-center" aria-label="Step left"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+        <div class="flex flex-col gap-1">
+          <button type="button" data-walk="fwd" class="w-9 h-9 rounded-full bg-[#67343A] hover:bg-[#7D3F46] text-[#EDE2CF] flex items-center justify-center" aria-label="Walk forward"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+          <button type="button" data-walk="back" class="w-9 h-9 rounded-full bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] flex items-center justify-center" aria-label="Walk backward"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+        </div>
+        <button type="button" data-walk="right" class="w-9 h-9 rounded-full bg-[#302622] hover:bg-[#67343A] text-[#EDE2CF] flex items-center justify-center" aria-label="Step right"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
       </div>
 
       <!-- Bottom-Start Controls Hint -->
-      <div id="controls-hint" class="absolute bottom-3 start-3 z-10 glass-dark rounded-xl px-3 py-1.5 text-[11px] text-[#8EB69B] hidden md:flex items-center gap-3"></div>
+      <div id="controls-hint" class="absolute bottom-3 start-3 z-10 glass-dark rounded-xl px-3 py-1.5 text-[11px] text-[#D4BE9D] hidden md:flex items-center gap-3"></div>
 
       <!-- Bottom-End 3D Tools -->
       <div id="tools-3d" class="absolute bottom-3 end-3 z-10 flex flex-col gap-1.5">
-        <button id="btn-zoom-in" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#235347] text-[#DAF1DE] flex items-center justify-center transition" aria-label="Zoom in">
+        <button id="btn-zoom-in" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Zoom in" title="Zoom in">
           <i data-lucide="plus" class="w-4 h-4"></i>
         </button>
-        <button id="btn-zoom-out" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#235347] text-[#DAF1DE] flex items-center justify-center transition" aria-label="Zoom out">
+        <button id="btn-zoom-out" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Zoom out" title="Zoom out">
           <i data-lucide="minus" class="w-4 h-4"></i>
         </button>
-        <button id="btn-toggle-cat-overlay" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#235347] text-[#8EB69B] flex items-center justify-center transition" aria-label="Toggle category colors">
+        <button id="btn-walk-mode" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="First-person walk mode" title="First-Person Walk Mode (WASD)">
+          <i data-lucide="footprints" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-minimap" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Toggle floor plan mini-map" title="Toggle Floor Plan Mini-Map (M)">
+          <i data-lucide="map" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-cat-overlay" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Toggle category colors" title="Toggle Category Colors">
           <i data-lucide="palette" class="w-4 h-4"></i>
         </button>
-        <button id="btn-toggle-walls" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#235347] text-[#8EB69B] flex items-center justify-center transition" aria-label="Toggle walls">
+        <button id="btn-toggle-walls" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Toggle walls" title="Toggle Walls">
           <i data-lucide="brick-wall" class="w-4 h-4"></i>
         </button>
-        <button id="btn-toggle-dim" type="button" class="w-9 h-9 rounded-lg glass-dark hover:bg-[#235347] text-[#8EB69B] flex items-center justify-center transition" aria-label="Toggle dim shelves">
+        <button id="btn-toggle-dim" type="button" class="w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition" aria-label="Toggle dim shelves" title="Dim Unselected Shelves">
           <i data-lucide="eye" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Floating Cell / Book Inspector Card -->
       <section id="inspector-card" class="hidden absolute top-16 sm:top-3 end-3 z-20 w-76 sm:w-84 max-w-[calc(100%-1.5rem)] glass-warm rounded-2xl shadow-2xl overflow-hidden animate-in">
-        <div class="px-3.5 py-2.5 bg-[#0B2B26] text-[#DAF1DE] flex items-center justify-between gap-2">
+        <div class="px-3.5 py-2.5 text-[#EDE2CF] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#8EB69B] shrink-0"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D4BE9D] shrink-0"></span>
             <h2 id="insp-title" class="text-xs sm:text-sm font-bold truncate"></h2>
           </div>
-          <button id="btn-close-inspector" type="button" class="text-[#8EB69B] hover:text-white p-1 rounded" aria-label="Close">
+          <button id="btn-close-inspector" type="button" class="text-[#D4BE9D] hover:text-white p-1 rounded" aria-label="Close">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -1109,136 +1222,218 @@
       }
 
       // =========================================================
-      // 6. THREE.JS REALISTIC WOOD-GRAIN TEXTURES & 3D ROOM
+      // 6. THREE.JS PHOTOREALISTIC HERITAGE WOOD LIBRARY ENGINE
       // =========================================================
-      function createWoodTexture(baseHex, grainHex, darkHex, vertical = false, repeatX = 1, repeatY = 1) {
+      function createWoodTextures(baseHex, grainHex, darkHex, vertical = false, repeatX = 1, repeatY = 1) {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
         const ctx = c.getContext('2d');
+        const b = document.createElement('canvas');
+        b.width = 512; b.height = 512;
+        const bctx = b.getContext('2d');
+
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, 512, 512);
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, 512, 512);
 
-        // Soft wood grain streaks
-        for (let i = 0; i < 160; i++) {
+        // Rich wood grain fibers + subtle cathedral curves
+        for (let i = 0; i < 220; i++) {
           const pos = Math.random() * 512;
-          const thickness = 1 + Math.random() * 4.5;
-          ctx.strokeStyle = i % 3 === 0 ? darkHex : grainHex;
-          ctx.globalAlpha = 0.14 + Math.random() * 0.22;
+          const thickness = 0.8 + Math.random() * 4.2;
+          const isDark = i % 3 === 0;
+          ctx.strokeStyle = isDark ? darkHex : grainHex;
+          ctx.globalAlpha = 0.14 + Math.random() * 0.24;
           ctx.lineWidth = thickness;
-          ctx.beginPath();
-          if (vertical) {
-            ctx.moveTo(pos, 0);
-            for (let y = 0; y <= 512; y += 64) {
-              ctx.lineTo(pos + Math.sin(y * 0.02 + i) * 5, y);
+
+          bctx.strokeStyle = isDark ? '#4a4a4a' : '#b8b8b8';
+          bctx.globalAlpha = 0.22;
+          bctx.lineWidth = thickness;
+
+          const drawWave = (g) => {
+            g.beginPath();
+            if (vertical) {
+              g.moveTo(pos, 0);
+              for (let y = 0; y <= 512; y += 48) g.lineTo(pos + Math.sin(y * 0.018 + i) * 6, y);
+            } else {
+              g.moveTo(0, pos);
+              for (let x = 0; x <= 512; x += 48) g.lineTo(x, pos + Math.sin(x * 0.018 + i) * 6);
             }
-          } else {
-            ctx.moveTo(0, pos);
-            for (let x = 0; x <= 512; x += 64) {
-              ctx.lineTo(x, pos + Math.sin(x * 0.02 + i) * 5);
-            }
-          }
-          ctx.stroke();
+            g.stroke();
+          };
+          drawWave(ctx);
+          drawWave(bctx);
         }
 
-        // Subtle organic wood knots
-        ctx.globalAlpha = 0.16;
+        // Organic wood knots
+        ctx.globalAlpha = 0.20;
+        bctx.globalAlpha = 0.30;
         for (let k = 0; k < 5; k++) {
           const kx = Math.random() * 512, ky = Math.random() * 512;
-          const rx = vertical ? 6 + Math.random() * 8 : 22 + Math.random() * 24;
-          const ry = vertical ? 22 + Math.random() * 24 : 6 + Math.random() * 8;
-          ctx.strokeStyle = darkHex;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.ellipse(kx, ky, rx, ry, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          const rx = vertical ? 5 + Math.random() * 7 : 20 + Math.random() * 24;
+          const ry = vertical ? 20 + Math.random() * 24 : 5 + Math.random() * 7;
+          ctx.strokeStyle = darkHex; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(kx, ky, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+          bctx.strokeStyle = '#303030'; bctx.lineWidth = 2;
+          bctx.beginPath(); bctx.ellipse(kx, ky, rx, ry, 0, 0, Math.PI * 2); bctx.stroke();
         }
 
-        // Warm varnish sheen gradient
-        ctx.globalAlpha = 0.08;
+        // Warm satin lacquer sheen
+        ctx.globalAlpha = 0.09;
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, '#DAF1DE');
+        grad.addColorStop(0, '#FFF5E1');
         grad.addColorStop(0.5, 'transparent');
-        grad.addColorStop(1, '#1a120e');
+        grad.addColorStop(1, '#140C08');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(repeatX, repeatY);
-        tex.needsUpdate = true;
-        return tex;
+        const map = new THREE.CanvasTexture(c);
+        const bumpMap = new THREE.CanvasTexture(b);
+        [map, bumpMap].forEach(t => {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(repeatX, repeatY);
+          t.needsUpdate = true;
+        });
+        map.encoding = THREE.sRGBEncoding;
+        return { map, bumpMap };
       }
 
-      function createParquetFloorTexture() {
+      function createParquetFloorTextures() {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#2F6A58';
+        const b = document.createElement('canvas');
+        b.width = 512; b.height = 512;
+        const bctx = b.getContext('2d');
+
+        ctx.fillStyle = '#7C5638';
         ctx.fillRect(0, 0, 512, 512);
+        bctx.fillStyle = '#909090';
+        bctx.fillRect(0, 0, 512, 512);
 
         const plankH = 64, plankW = 128;
-        const tones = ['#3A7C65', '#2F6A58', '#235347', '#4A8E75'];
+        const tones = ['#8D6544', '#7C5638', '#6D4A2E', '#9A704F', '#835C3C'];
         for (let y = 0; y < 512; y += plankH) {
           const offset = ((y / plankH) % 2) * (plankW / 2);
           for (let x = -plankW; x < 512 + plankW; x += plankW) {
-            ctx.fillStyle = tones[(Math.abs(x + y) / 64) % tones.length | 0];
+            const tone = tones[(Math.abs(x * 3 + y * 5) / 64) % tones.length | 0];
+            ctx.fillStyle = tone;
             ctx.fillRect(x + offset, y, plankW - 2, plankH - 2);
-            ctx.strokeStyle = 'rgba(11,43,38,0.25)';
+            // Subtle plank grain
+            ctx.strokeStyle = 'rgba(42,26,16,0.14)';
+            ctx.lineWidth = 1;
+            for (let g = 6; g < plankH - 4; g += 8) {
+              ctx.beginPath();
+              ctx.moveTo(x + offset + 2, y + g);
+              ctx.lineTo(x + offset + plankW - 4, y + g + Math.sin(x + g) * 1.5);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(32,20,12,0.42)';
             ctx.lineWidth = 2;
             ctx.strokeRect(x + offset, y, plankW - 2, plankH - 2);
+
+            bctx.strokeStyle = '#303030';
+            bctx.lineWidth = 3;
+            bctx.strokeRect(x + offset, y, plankW - 2, plankH - 2);
           }
         }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(4, 3);
-        tex.needsUpdate = true;
-        return tex;
+        const map = new THREE.CanvasTexture(c);
+        const bumpMap = new THREE.CanvasTexture(b);
+        [map, bumpMap].forEach(t => {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(4.5, 3.5);
+          t.needsUpdate = true;
+        });
+        map.encoding = THREE.sRGBEncoding;
+        return { map, bumpMap };
+      }
+
+      function createPlasterTextures() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#E6D8C2';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,248,236,0.16)' : 'rgba(182,158,128,0.12)';
+          ctx.beginPath();
+          ctx.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const map = new THREE.CanvasTexture(c);
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(2, 1);
+        map.encoding = THREE.sRGBEncoding;
+        return map;
       }
 
       const canvas = document.getElementById('three-canvas');
       const viewerSection = document.getElementById('viewer-3d-section');
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
 
       const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x1E1612, 0.015);
       const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 120);
 
-      // Warm heritage library lighting
-      scene.add(new THREE.AmbientLight(0xEAF7EC, 0.72));
-      scene.add(new THREE.HemisphereLight(0xF2FFF6, 0x0B2B26, 0.45));
-      const dirLight = new THREE.DirectionalLight(0xEEFFF3, 0.95);
-      dirLight.position.set(8, 16, 10);
+      // Procedural Warm Environment Map for realistic brass, lacquer & glass reflections
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x3A2A22);
+        const warmOrb1 = new THREE.Mesh(new THREE.SphereGeometry(2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xFFE9C6 }));
+        warmOrb1.position.set(8, 10, 6);
+        const warmOrb2 = new THREE.Mesh(new THREE.SphereGeometry(1.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xFFD28E }));
+        warmOrb2.position.set(-7, 6, -5);
+        const floorBounce = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshBasicMaterial({ color: 0x7C5638, side: THREE.DoubleSide }));
+        floorBounce.rotation.x = Math.PI / 2; floorBounce.position.y = -4;
+        envScene.add(warmOrb1, warmOrb2, floorBounce);
+        scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+        pmrem.dispose();
+      } catch (e) {}
+
+      // Warm Heritage Daylight Lighting Rig
+      const ambLight = new THREE.AmbientLight(0xFFF3DE, 0.56);
+      const hemiLight = new THREE.HemisphereLight(0xFFF8EB, 0x3D2A20, 0.50);
+      const dirLight = new THREE.DirectionalLight(0xFFF1D6, 1.08);
+      dirLight.position.set(8, 16, 9);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 2048;
       dirLight.shadow.mapSize.height = 2048;
-      dirLight.shadow.camera.left = -14; dirLight.shadow.camera.right = 14;
-      dirLight.shadow.camera.top = 14; dirLight.shadow.camera.bottom = -14;
-      scene.add(dirLight);
-      const warmFill = new THREE.DirectionalLight(0x8EB69B, 0.35);
-      warmFill.position.set(-10, 8, -8);
-      scene.add(warmFill);
+      dirLight.shadow.bias = -0.0004;
+      dirLight.shadow.camera.left = -13; dirLight.shadow.camera.right = 13;
+      dirLight.shadow.camera.top = 13; dirLight.shadow.camera.bottom = -13;
+      const warmFill = new THREE.DirectionalLight(0xE8C79B, 0.34);
+      warmFill.position.set(-10, 8, -7);
+      scene.add(ambLight, hemiLight, dirLight, warmFill);
 
-      // Wood & Floor Textures
-      const walnutGrainTex = createWoodTexture('#163832', '#2F6A58', '#051F20', true, 1, 1);
-      const tobaccoPlankTex = createWoodTexture('#235347', '#3F7A63', '#0B2B26', false, 1, 1);
-      const backWoodTex = createWoodTexture('#0B2B26', '#163832', '#051F20', true, 1, 1);
-      const parquetTex = createParquetFloorTexture();
+      // Original Heritage Wood, Plaster & Floor PBR Textures
+      const walnutTex = createWoodTextures('#4A3326', '#694936', '#261912', true, 1, 1);
+      const walnutGrainTex = walnutTex.map;
+      const tobaccoTex = createWoodTextures('#9A704F', '#B58963', '#61412A', false, 1, 1);
+      const tobaccoPlankTex = tobaccoTex.map;
+      const backTex = createWoodTextures('#33231B', '#483226', '#1D130E', true, 1, 1);
+      const parquetTexObj = createParquetFloorTextures();
+      const plasterMap = createPlasterTextures();
 
-      // Outer dark walnut base surround
+      // Outer Deep Walnut Base Surround
       const floorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(26, 18),
-        new THREE.MeshStandardMaterial({ color: 0x051F20, roughness: 0.95 })
+        new THREE.PlaneGeometry(30, 22),
+        new THREE.MeshStandardMaterial({ color: 0x1E1612, roughness: 0.94, metalness: 0.04 })
       );
       floorMesh.rotation.x = -Math.PI / 2;
       floorMesh.position.set(0.4, -0.02, -0.7);
       scene.add(floorMesh);
 
-      // Room Interior Parquet Hardwood Floor
+      // Room Interior Warm Oak Parquet Hardwood Floor
       const roomShape = new THREE.Shape();
       roomShape.moveTo(ROOM.westWallX, -ROOM.northWallZ);
       roomShape.lineTo(ROOM.eastWallX, -ROOM.northWallZ);
@@ -1249,7 +1444,13 @@
 
       const roomFloorMesh = new THREE.Mesh(
         new THREE.ShapeGeometry(roomShape),
-        new THREE.MeshStandardMaterial({ map: parquetTex, roughness: 0.65, metalness: 0.06 })
+        new THREE.MeshStandardMaterial({
+          map: parquetTexObj.map,
+          bumpMap: parquetTexObj.bumpMap,
+          bumpScale: 0.015,
+          roughness: 0.44,
+          metalness: 0.08
+        })
       );
       roomFloorMesh.rotation.x = -Math.PI / 2;
       roomFloorMesh.position.y = 0.004;
@@ -1273,7 +1474,7 @@
         ctx.quadraticCurveTo(10, 10, r, 10);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = 'rgba(142,182,155,0.45)';
+        ctx.strokeStyle = 'rgba(212,190,157,0.65)';
         ctx.lineWidth = 4;
         ctx.stroke();
         ctx.fillStyle = fg;
@@ -1282,17 +1483,18 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(text, c.width / 2, c.height / 2 + 2);
         const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
         tex.needsUpdate = true;
         const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
         sprite.scale.set(scaleX, scaleY, 1);
         return sprite;
       }
 
-      // Warm Parchment Plaster Walls with Walnut Crown & Baseboard Trim
+      // Warm Parchment Plaster Walls with Walnut Crown Molding, Chair Rail & Baseboard Trim
       const wallsGroup = new THREE.Group();
-      const WALL_H = 2.74, WALL_T = 0.18, halfT = WALL_T / 2;
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xBFD9C8, roughness: 0.88, metalness: 0.02 });
-      const wallTrimMat = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.55, metalness: 0.08 });
+      const WALL_H = 2.86, WALL_T = 0.18, halfT = WALL_T / 2;
+      const wallMat = new THREE.MeshStandardMaterial({ map: plasterMap, color: 0xEDE0CA, roughness: 0.86, metalness: 0.02 });
+      const wallTrimMat = new THREE.MeshStandardMaterial({ map: walnutTex.map, bumpMap: walnutTex.bumpMap, bumpScale: 0.015, roughness: 0.45, metalness: 0.08 });
 
       function addWallSegment(x1, z1, x2, z2, height = WALL_H, yOffset = 0) {
         const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
@@ -1305,11 +1507,13 @@
         body.castShadow = true; body.receiveShadow = true;
         seg.add(body);
         if (yOffset === 0 && height === WALL_H) {
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.45, 0.08, WALL_T + 0.05), wallTrimMat);
-          cap.position.y = height + 0.04;
-          const baseboard = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.44, 0.14, WALL_T + 0.04), wallTrimMat);
-          baseboard.position.y = 0.07;
-          seg.add(cap, baseboard);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.48, 0.09, WALL_T + 0.07), wallTrimMat);
+          cap.position.y = height + 0.045;
+          const chairRail = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.44, 0.05, WALL_T + 0.04), wallTrimMat);
+          chairRail.position.y = 0.92;
+          const baseboard = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T * 0.45, 0.16, WALL_T + 0.05), wallTrimMat);
+          baseboard.position.y = 0.08;
+          seg.add(cap, chairRail, baseboard);
         }
         wallsGroup.add(seg);
       }
@@ -1320,7 +1524,7 @@
 
       addWallSegment(ROOM.westWallX - halfT, ROOM.northWallZ - halfT, doorLeftX, ROOM.northWallZ - halfT);
       addWallSegment(doorRightX, ROOM.northWallZ - halfT, ROOM.eastWallX + halfT, ROOM.northWallZ - halfT);
-      addWallSegment(doorLeftX, ROOM.northWallZ - halfT, doorRightX, ROOM.northWallZ - halfT, 0.34, 2.40);
+      addWallSegment(doorLeftX, ROOM.northWallZ - halfT, doorRightX, ROOM.northWallZ - halfT, 0.46, 2.40);
       addWallSegment(ROOM.eastWallX + halfT, ROOM.northWallZ - halfT, ROOM.eastWallX + halfT, ROOM.southWallZ + halfT);
       addWallSegment(ROOM.southLeftEdge, ROOM.southWallZ + halfT, ROOM.eastWallX + halfT, ROOM.southWallZ + halfT);
       addWallSegment(ROOM.southLeftEdge - ROOM.swNx * halfT, ROOM.southWallZ - ROOM.swNz * halfT, ROOM.westWallX - ROOM.swNx * halfT, ROOM.swEndZ - ROOM.swNz * halfT);
@@ -1331,48 +1535,67 @@
       wallsGroup.add(nePillar);
       scene.add(wallsGroup);
 
-      // Heritage Wooden Entrance Door + Oxblood Welcome Carpet
+      // Heritage Wooden Entrance Door + Brass Hardware + Oxblood Welcome Runner
       const doorGroup = new THREE.Group();
       doorGroup.position.set(ROOM.doorCenterX, 0, ROOM.northWallZ);
       const matMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(doorWidth - 0.06, 0.03, 1.25),
-        new THREE.MeshStandardMaterial({ color: 0x235347, roughness: 0.85 })
+        new THREE.BoxGeometry(doorWidth - 0.06, 0.03, 1.30),
+        new THREE.MeshStandardMaterial({ color: 0x67343A, roughness: 0.88 })
       );
-      matMesh.position.set(0, 0.02, 0.60);
-      doorGroup.add(matMesh);
+      matMesh.position.set(0, 0.018, 0.62);
+      const matBorder = new THREE.Mesh(
+        new THREE.BoxGeometry(doorWidth - 0.18, 0.034, 1.16),
+        new THREE.MeshStandardMaterial({ color: 0xC8A96A, roughness: 0.72, wireframe: false })
+      );
+      matBorder.position.set(0, 0.019, 0.62);
+      const matInner = new THREE.Mesh(
+        new THREE.BoxGeometry(doorWidth - 0.28, 0.037, 1.06),
+        new THREE.MeshStandardMaterial({ color: 0x67343A, roughness: 0.88 })
+      );
+      matInner.position.set(0, 0.020, 0.62);
+      doorGroup.add(matMesh, matBorder, matInner);
 
-      const doorFrameMat = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.45, metalness: 0.08 });
-      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.42, 0.25), doorFrameMat);
-      postL.position.set(-doorWidth / 2 + 0.05, 1.21, -halfT);
-      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.42, 0.25), doorFrameMat);
-      postR.position.set(doorWidth / 2 - 0.05, 1.21, -halfT);
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.08, 0.14, 0.28), doorFrameMat);
-      lintel.position.set(0, 2.40, -halfT);
+      const doorFrameMat = new THREE.MeshStandardMaterial({ map: walnutTex.map, bumpMap: walnutTex.bumpMap, bumpScale: 0.015, roughness: 0.42, metalness: 0.08 });
+      const doorBrassMat = new THREE.MeshStandardMaterial({ color: 0xD4AF6A, metalness: 0.82, roughness: 0.24 });
+      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.44, 0.26), doorFrameMat);
+      postL.position.set(-doorWidth / 2 + 0.05, 1.22, -halfT);
+      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.44, 0.26), doorFrameMat);
+      postR.position.set(doorWidth / 2 - 0.05, 1.22, -halfT);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.12, 0.16, 0.30), doorFrameMat);
+      lintel.position.set(0, 2.42, -halfT);
       doorGroup.add(postL, postR, lintel);
 
       const doorLeafPivot = new THREE.Group();
       doorLeafPivot.position.set(-doorWidth / 2 + 0.10, 0, 0.02);
       doorLeafPivot.rotation.y = -0.58;
+      const leafW = doorWidth - 0.22;
       const doorLeaf = new THREE.Mesh(
-        new THREE.BoxGeometry(doorWidth - 0.22, 2.34, 0.07),
-        new THREE.MeshStandardMaterial({ map: tobaccoPlankTex, roughness: 0.45, metalness: 0.08 })
+        new THREE.BoxGeometry(leafW, 2.34, 0.075),
+        new THREE.MeshStandardMaterial({ map: tobaccoTex.map, bumpMap: tobaccoTex.bumpMap, bumpScale: 0.016, roughness: 0.42, metalness: 0.06 })
       );
-      doorLeaf.position.set((doorWidth - 0.22) / 2, 1.17, 0);
-      doorLeafPivot.add(doorLeaf);
+      doorLeaf.position.set(leafW / 2, 1.17, 0);
+      doorLeaf.castShadow = true;
+      // Brass doorknob & kickplate
+      const knobF = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 16), doorBrassMat);
+      knobF.position.set(leafW - 0.14, 1.05, 0.065);
+      const knobB = knobF.clone(); knobB.position.z = -0.065;
+      const kickPlate = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.08, 0.16, 0.082), doorBrassMat);
+      kickPlate.position.set(leafW / 2, 0.09, 0);
+      doorLeafPivot.add(doorLeaf, knobF, knobB, kickPlate);
       doorGroup.add(doorLeafPivot);
 
-      const doorLabel = makeLabelSprite('DOOR / الباب', 'rgba(35,83,71,0.94)', '#DAF1DE', 2.35, 0.60);
-      doorLabel.position.set(0, 3.12, 0.05);
+      const doorLabel = makeLabelSprite('DOOR / الباب', 'rgba(103,52,58,0.95)', '#EDE2CF', 2.35, 0.60);
+      doorLabel.position.set(0, 3.16, 0.05);
       doorGroup.add(doorLabel);
       scene.add(doorGroup);
 
       [
-        { text: 'N-01 – N-09', pos: [0.7, 3.25, -5.35] },
-        { text: 'E-01 – E-06', pos: [7.05, 3.25, -0.75] },
-        { text: 'S-01 – S-06', pos: [-1.0, 3.25, 3.35] },
-        { text: 'SW-01 – SW-02', pos: [-6.15, 3.25, 2.55] }
+        { text: 'N-01 – N-09', pos: [0.7, 3.28, -5.35] },
+        { text: 'E-01 – E-06', pos: [7.05, 3.28, -0.75] },
+        { text: 'S-01 – S-06', pos: [-1.0, 3.28, 3.35] },
+        { text: 'SW-01 – SW-02', pos: [-6.15, 3.28, 2.55] }
       ].forEach(zl => {
-        const sp = makeLabelSprite(zl.text, 'rgba(11,43,38,0.90)', '#DAF1DE', 2.2, 0.55);
+        const sp = makeLabelSprite(zl.text, 'rgba(48,38,34,0.92)', '#EDE2CF', 2.2, 0.55);
         sp.position.set(...zl.pos);
         scene.add(sp);
       });
@@ -1383,9 +1606,9 @@
       const shelfFrames = [];
       const totalShelfHeight = BASE_HEIGHT + ROWS_PER_COL * ROW_HEIGHT + 0.08;
 
-      const sideWoodMatBase = new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.52, metalness: 0.06, transparent: true, opacity: 1 });
-      const plankWoodMatBase = new THREE.MeshStandardMaterial({ map: tobaccoPlankTex, roughness: 0.48, metalness: 0.06, transparent: true, opacity: 1 });
-      const backWoodMatBase = new THREE.MeshStandardMaterial({ map: backWoodTex, roughness: 0.68, metalness: 0.04, transparent: true, opacity: 1 });
+      const sideWoodMatBase = new THREE.MeshStandardMaterial({ map: walnutTex.map, bumpMap: walnutTex.bumpMap, bumpScale: 0.018, roughness: 0.44, metalness: 0.08, transparent: true, opacity: 1 });
+      const plankWoodMatBase = new THREE.MeshStandardMaterial({ map: tobaccoTex.map, bumpMap: tobaccoTex.bumpMap, bumpScale: 0.016, roughness: 0.40, metalness: 0.07, transparent: true, opacity: 1 });
+      const backWoodMatBase = new THREE.MeshStandardMaterial({ map: backTex.map, bumpMap: backTex.bumpMap, bumpScale: 0.012, roughness: 0.64, metalness: 0.04, transparent: true, opacity: 1 });
 
       SHELVES.forEach(shelf => {
         const group = new THREE.Group();
@@ -1404,9 +1627,9 @@
         group.add(base);
 
         // Walnut Side Uprights
-        const sideGeo = new THREE.BoxGeometry(0.055, totalShelfHeight, COL_DEPTH);
-        const lSide = new THREE.Mesh(sideGeo, sMat); lSide.position.set(-COL_WIDTH / 2 + 0.027, totalShelfHeight / 2, 0);
-        const rSide = new THREE.Mesh(sideGeo, sMat); rSide.position.set(COL_WIDTH / 2 - 0.027, totalShelfHeight / 2, 0);
+        const sideGeo = new THREE.BoxGeometry(0.056, totalShelfHeight, COL_DEPTH);
+        const lSide = new THREE.Mesh(sideGeo, sMat); lSide.position.set(-COL_WIDTH / 2 + 0.028, totalShelfHeight / 2, 0);
+        const rSide = new THREE.Mesh(sideGeo, sMat); rSide.position.set(COL_WIDTH / 2 - 0.028, totalShelfHeight / 2, 0);
         lSide.castShadow = true; rSide.castShadow = true;
         group.add(lSide, rSide);
 
@@ -1415,27 +1638,27 @@
         backPanel.position.set(0, totalShelfHeight / 2, -COL_DEPTH / 2 + 0.02);
         group.add(backPanel);
 
-        // Tobacco-Grained Horizontal Wood Shelves + Top Crown Molding
+        // Tobacco-Grained Horizontal Wood Shelves + Top Carved Crown Molding
         const plankGeo = new THREE.BoxGeometry(COL_WIDTH - 0.04, 0.038, COL_DEPTH - 0.01);
         for (let r = 0; r <= ROWS_PER_COL; r++) {
           const plank = new THREE.Mesh(plankGeo, pMat);
           plank.position.set(0, BASE_HEIGHT + r * ROW_HEIGHT, 0.01);
-          plank.receiveShadow = true;
+          plank.receiveShadow = true; plank.castShadow = true;
           group.add(plank);
         }
-        const crown = new THREE.Mesh(new THREE.BoxGeometry(COL_WIDTH + 0.02, 0.06, COL_DEPTH + 0.04), sMat);
-        crown.position.set(0, totalShelfHeight + 0.02, 0.01);
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(COL_WIDTH + 0.02, 0.07, COL_DEPTH + 0.05), sMat);
+        crown.position.set(0, totalShelfHeight + 0.025, 0.015);
         group.add(crown);
 
-        const idTag = makeLabelSprite(shelf.shelf_id, 'rgba(11,43,38,0.92)', '#DAF1DE', 0.68, 0.26);
-        idTag.position.set(0, totalShelfHeight + 0.24, 0);
+        const idTag = makeLabelSprite(shelf.shelf_id, 'rgba(48,38,34,0.92)', '#EDE2CF', 0.68, 0.26);
+        idTag.position.set(0, totalShelfHeight + 0.25, 0);
         group.add(idTag);
 
         for (let row = 1; row <= ROWS_PER_COL; row++) {
           const cellY = BASE_HEIGHT + (row - 0.5) * ROW_HEIGHT;
           const cellMesh = new THREE.Mesh(
             new THREE.BoxGeometry(COL_WIDTH - 0.11, ROW_HEIGHT - 0.06, COL_DEPTH - 0.08),
-            new THREE.MeshStandardMaterial({ color: 0x8EB69B, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.6, transparent: true, opacity: 0.14 })
+            new THREE.MeshStandardMaterial({ color: 0xD4BE9D, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.55, transparent: true, opacity: 0.10 })
           );
           cellMesh.position.set(0, cellY, 0.02);
           cellMesh.userData = { shelfId: shelf.shelf_id, zone: shelf.zone, row, key: cellKey(shelf.shelf_id, row) };
@@ -1454,22 +1677,32 @@
         scene.add(group);
       });
 
-      // Target Beacon (Oxblood & Gold) & Door-to-Shelf Roaming Guide
+      // Target Beacon (Antique Gold & Oxblood) + Glowing Target Cell Outline Frame
       const beaconGroup = new THREE.Group();
-      const beaconRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 12, 32), new THREE.MeshBasicMaterial({ color: 0x8EB69B }));
+      const beaconRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 14, 36), new THREE.MeshBasicMaterial({ color: 0xE8C27A }));
       beaconRing.rotation.x = Math.PI / 2;
-      const beaconPin = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: 0x235347, emissive: 0x3F7A63, emissiveIntensity: 0.85 }));
+      const beaconPin = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.MeshStandardMaterial({ color: 0x67343A, emissive: 0xD49B4B, emissiveIntensity: 0.85, metalness: 0.45, roughness: 0.25 })
+      );
       beaconPin.position.y = 0.55;
       beaconGroup.add(beaconRing, beaconPin);
       beaconGroup.visible = false;
       scene.add(beaconGroup);
 
+      const selOutlineGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(COL_WIDTH - 0.06, ROW_HEIGHT - 0.02, COL_DEPTH - 0.02));
+      const selOutline = new THREE.LineSegments(selOutlineGeo, new THREE.LineBasicMaterial({ color: 0xFFE299, transparent: true, opacity: 0.95 }));
+      selOutline.visible = false;
+      scene.add(selOutline);
+
       const pathGroup = new THREE.Group();
       scene.add(pathGroup);
       const guideOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.20, 20, 20),
-        new THREE.MeshStandardMaterial({ color: 0x235347, emissive: 0x8EB69B, emissiveIntensity: 0.7 })
+        new THREE.SphereGeometry(0.19, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xFFE299, emissive: 0xD49B4B, emissiveIntensity: 0.95, metalness: 0.3, roughness: 0.2 })
       );
+      const guideLight = new THREE.PointLight(0xFFD58A, 1.1, 4.5, 2);
+      guideOrb.add(guideLight);
       guideOrb.visible = false;
       scene.add(guideOrb);
 
@@ -1505,21 +1738,22 @@
 
       function startRoamFromDoor(entry, label) {
         clearWalkPath();
+        if (walkState.active) toggleWalkMode(false);
         const curve = buildWalkCurveToShelf(entry);
         pathGroup.add(new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 64, 0.075, 8, false),
-          new THREE.MeshStandardMaterial({ color: 0x235347, emissive: 0x235347, emissiveIntensity: 0.6, transparent: true, opacity: 0.92 })
+          new THREE.TubeGeometry(curve, 64, 0.072, 10, false),
+          new THREE.MeshStandardMaterial({ color: 0x67343A, emissive: 0xB86F38, emissiveIntensity: 0.72, transparent: true, opacity: 0.94 })
         ));
-        const dotGeo = new THREE.SphereGeometry(0.10, 12, 12);
-        const dotMat = new THREE.MeshBasicMaterial({ color: 0xDAF1DE });
-        for (let i = 1; i <= 10; i++) {
-          const p = curve.getPoint(i / 11);
+        const dotGeo = new THREE.SphereGeometry(0.095, 12, 12);
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xFFE5A3 });
+        for (let i = 1; i <= 11; i++) {
+          const p = curve.getPoint(i / 12);
           const d = new THREE.Mesh(dotGeo, dotMat);
           d.position.set(p.x, 0.11, p.z);
           pathGroup.add(d);
         }
         const endPt = curve.getPoint(1);
-        const destRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 28), new THREE.MeshBasicMaterial({ color: 0x235347, side: THREE.DoubleSide }));
+        const destRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.48, 32), new THREE.MeshBasicMaterial({ color: 0xE8C27A, side: THREE.DoubleSide }));
         destRing.rotation.x = -Math.PI / 2;
         destRing.position.set(endPt.x, 0.05, endPt.z);
         pathGroup.add(destRing);
@@ -1538,27 +1772,35 @@
         if (entry) focusCameraOnCell(entry);
       }
 
-      const LEATHER_SPINES = ['#235347', '#0B2B26', '#5FA386', '#2F6A58', '#163832', '#8EB69B', '#1D4A3E', '#3F7A63'];
+      // Rich Classical Leather-Bound Book Spines + Cream Page Tops
+      const LEATHER_SPINES = ['#67343A', '#4A2B29', '#8B4513', '#2F483A', '#223A4E', '#7C383F', '#9A704F', '#3C2820'];
+      const pageBlockMat = new THREE.MeshStandardMaterial({ color: 0xEDE2CF, roughness: 0.92 });
       function rebuildAllBookMeshes() {
         cellRegistry.forEach(entry => {
           while (entry.booksGroup.children.length > 0) {
             const ch = entry.booksGroup.children.pop();
             if (ch.geometry) ch.geometry.dispose();
-            if (ch.material) ch.material.dispose();
+            if (ch.material && ch.material !== pageBlockMat) ch.material.dispose();
           }
           const items = getVolumesInCell(entry.shelf.shelf_id, entry.row);
           if (items.length === 0) return;
           const count = Math.min(10, Math.max(5, items.length * 4));
-          const sw = 0.075, totalW = count * (sw + 0.012), startX = -totalW / 2 + sw / 2;
+          const sw = 0.076, totalW = count * (sw + 0.011), startX = -totalW / 2 + sw / 2;
           for (let i = 0; i < count; i++) {
             const src = items[i % items.length];
-            const h = 0.24 + ((i * 7 + src.vol.vol_no) % 5) * 0.022;
+            const h = 0.23 + ((i * 7 + src.vol.vol_no) % 5) * 0.023;
+            const depthVar = (COL_DEPTH - 0.14) - ((i * 3) % 3) * 0.018;
             const spineColor = LEATHER_SPINES[(i + src.vol.vol_no + entry.row) % LEATHER_SPINES.length];
             const spine = new THREE.Mesh(
-              new THREE.BoxGeometry(sw, h, COL_DEPTH - 0.14),
-              new THREE.MeshStandardMaterial({ color: spineColor, roughness: 0.62, metalness: 0.08, transparent: true, opacity: 1 })
+              new THREE.BoxGeometry(sw, h, depthVar),
+              new THREE.MeshStandardMaterial({ color: spineColor, roughness: 0.52, metalness: 0.10, transparent: true, opacity: 1 })
             );
-            spine.position.set(startX + i * (sw + 0.012), h / 2, 0);
+            spine.position.set(startX + i * (sw + 0.011), h / 2, (COL_DEPTH - 0.14 - depthVar) * -0.4);
+            // Natural subtle lean on the last book if shelf isn't completely full
+            if (i === count - 1 && count < 9) {
+              spine.rotation.z = -0.14;
+              spine.position.x += 0.022;
+            }
             spine.castShadow = true;
             entry.booksGroup.add(spine);
           }
@@ -1572,7 +1814,7 @@
 
         shelfFrames.forEach(sf => {
           const isTargetShelf = selEntry && sf.shelfId === selEntry.shelf.shelf_id;
-          const op = hasSel && state.dimOthers && !paintMode && !isTargetShelf ? 0.32 : 1.0;
+          const op = hasSel && state.dimOthers && !paintMode && !isTargetShelf ? 0.34 : 1.0;
           sf.mats.forEach(m => { m.opacity = op; });
         });
 
@@ -1584,33 +1826,37 @@
           const mat = entry.cellMesh.material;
 
           if (isSel && !paintMode) {
-            mat.color.setHex(0x235347); mat.emissive.setHex(0x6FBF95); mat.emissiveIntensity = 0.95; mat.opacity = 0.92;
+            mat.color.setHex(0x67343A); mat.emissive.setHex(0xE0A854); mat.emissiveIntensity = 0.88; mat.opacity = 0.86;
           } else if (isHov) {
-            const cHex = paintMode ? getCategory(state.paintCategoryId).color : '#8EB69B';
-            mat.color.set(cHex); mat.emissive.set(cHex); mat.emissiveIntensity = 0.45; mat.opacity = 0.78;
+            const cHex = paintMode ? getCategory(state.paintCategoryId).color : '#D4BE9D';
+            mat.color.set(cHex); mat.emissive.set(cHex); mat.emissiveIntensity = 0.45; mat.opacity = 0.70;
           } else if ((state.showCategoryOverlay || paintMode) && assignedCat) {
-            mat.color.set(assignedCat.color); mat.emissive.set(assignedCat.color); mat.emissiveIntensity = 0.25; mat.opacity = 0.56;
+            mat.color.set(assignedCat.color); mat.emissive.set(assignedCat.color); mat.emissiveIntensity = 0.28; mat.opacity = 0.56;
           } else if (items.length > 0) {
-            mat.color.setHex(0x8EB69B); mat.emissive.setHex(0x3F7A63);
-            mat.emissiveIntensity = hasSel && state.dimOthers ? 0.02 : 0.12;
-            mat.opacity = hasSel && state.dimOthers ? 0.08 : 0.20;
+            mat.color.setHex(0xD4BE9D); mat.emissive.setHex(0x9A704F);
+            mat.emissiveIntensity = hasSel && state.dimOthers ? 0.01 : 0.09;
+            mat.opacity = hasSel && state.dimOthers ? 0.04 : 0.14;
           } else {
-            mat.color.setHex(0x3F7A63); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0;
-            mat.opacity = hasSel && state.dimOthers ? 0.04 : 0.09;
+            mat.color.setHex(0x9A704F); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0;
+            mat.opacity = hasSel && state.dimOthers ? 0.02 : 0.06;
           }
-          const bOp = hasSel && state.dimOthers && !paintMode && !isSel ? 0.26 : 1.0;
+          const bOp = hasSel && state.dimOthers && !paintMode && !isSel ? 0.28 : 1.0;
           entry.booksGroup.children.forEach(m => { m.material.opacity = bOp; });
         });
 
         if (selEntry && !paintMode) {
           beaconGroup.visible = true;
           beaconGroup.position.set(selEntry.shelf.pos_x, totalShelfHeight + 0.55, selEntry.shelf.pos_z);
+          selOutline.visible = true;
+          selOutline.position.copy(selEntry.worldCenter);
+          selOutline.rotation.set(0, selEntry.shelf.rotation_y, 0);
         } else {
           beaconGroup.visible = false;
+          selOutline.visible = false;
         }
       }
 
-      // Orbit Camera Controller
+      // Orbit + First-Person Walk-Through Camera Controller
       const camCtrl = {
         target: new THREE.Vector3(0.0, 1.1, -0.8),
         desiredTarget: new THREE.Vector3(0.0, 1.1, -0.8),
@@ -1621,33 +1867,78 @@
         downPos: { x: 0, y: 0 }, lastPos: { x: 0, y: 0 }, pinchDist: 0
       };
 
+      const walkState = {
+        active: false,
+        pos: new THREE.Vector3(ROOM.doorCenterX, 1.62, ROOM.northWallZ + 1.45),
+        yaw: 0,
+        pitch: -0.06,
+        keys: { fwd: false, back: false, left: false, right: false }
+      };
+
+      function toggleWalkMode(forceVal) {
+        const next = typeof forceVal === 'boolean' ? forceVal : !walkState.active;
+        walkState.active = next;
+        const btn = document.getElementById('btn-walk-mode');
+        const pad = document.getElementById('walk-pad');
+        if (btn) btn.setAttribute('aria-pressed', next);
+        if (pad) pad.classList.toggle('hidden', !next);
+        if (next) {
+          roam.active = false;
+          guideOrb.visible = false;
+          document.getElementById('roam-banner').classList.add('hidden');
+          walkState.pos.set(ROOM.doorCenterX, 1.62, ROOM.northWallZ + 1.55);
+          walkState.yaw = 0.25;
+          walkState.pitch = -0.05;
+          showToast(state.lang === 'ar' ? 'وضع التجوّل الشخصي: استخدم WASD أو الأسهم للحركة' : 'First-Person Walk Mode: Drag to look · WASD / Arrows to walk');
+        } else {
+          applyCameraPreset('iso');
+        }
+      }
+
       function applyCameraPreset(preset) {
+        if (walkState.active) {
+          walkState.active = false;
+          const btn = document.getElementById('btn-walk-mode');
+          const pad = document.getElementById('walk-pad');
+          if (btn) btn.setAttribute('aria-pressed', false);
+          if (pad) pad.classList.add('hidden');
+        }
         roam.active = false;
         guideOrb.visible = false;
         document.getElementById('roam-banner').classList.add('hidden');
-        document.querySelectorAll('.cam-btn').forEach(btn => {
-          btn.classList.remove('bg-[#235347]', 'text-[#DAF1DE]', 'font-bold');
-          btn.classList.add('text-[#8EB69B]', 'font-medium');
-        });
+        document.querySelectorAll('.cam-btn').forEach(btn => btn.classList.remove('active-cam'));
         const act = document.getElementById(`cam-${preset}`);
-        if (act) {
-          act.classList.remove('text-[#8EB69B]', 'font-medium');
-          act.classList.add('bg-[#235347]', 'text-[#DAF1DE]', 'font-bold');
-        }
+        if (act) act.classList.add('active-cam');
         if (preset === 'iso') {
           camCtrl.desiredTarget.set(0.0, 1.1, -0.8); camCtrl.desiredTheta = -0.58; camCtrl.desiredPhi = 0.94; camCtrl.desiredRadius = 16.8;
         } else if (preset === 'top') {
           camCtrl.desiredTarget.set(0.0, 0, -0.9); camCtrl.desiredTheta = 0; camCtrl.desiredPhi = 0.04; camCtrl.desiredRadius = 17.5;
         } else if (preset === 'door') {
           camCtrl.desiredTarget.set(-0.4, 1.15, -0.8); camCtrl.desiredTheta = -2.35; camCtrl.desiredPhi = 1.24; camCtrl.desiredRadius = 9.2;
+        } else if (preset === 'table') {
+          camCtrl.desiredTarget.set(0.5, 1.05, -0.9); camCtrl.desiredTheta = 0.62; camCtrl.desiredPhi = 1.26; camCtrl.desiredRadius = 4.6;
         }
       }
 
       function focusCameraOnCell(entry) {
+        if (walkState.active) {
+          const s = entry.shelf;
+          walkState.pos.set(s.pos_x + Math.sin(s.rotation_y) * 1.65, 1.62, s.pos_z + Math.cos(s.rotation_y) * 1.65);
+          walkState.yaw = Math.atan2(entry.worldCenter.x - walkState.pos.x, entry.worldCenter.z - walkState.pos.z);
+          walkState.pitch = Math.max(-0.55, Math.min(0.55, (entry.worldCenter.y - 1.62) * 0.42));
+          return;
+        }
         camCtrl.desiredTarget.copy(entry.worldCenter);
         camCtrl.desiredTheta = entry.shelf.rotation_y + 0.24;
         camCtrl.desiredPhi = 1.16;
-        camCtrl.desiredRadius = 5.4;
+        camCtrl.desiredRadius = 5.2;
+      }
+
+      function clampToRoom(p) {
+        const minX = ROOM.westWallX + 0.65, maxX = ROOM.eastWallX - 0.85;
+        const minZ = ROOM.northWallZ + 0.85, maxZ = ROOM.southWallZ - 0.85;
+        p.x = Math.max(minX, Math.min(maxX, p.x));
+        p.z = Math.max(minZ, Math.min(maxZ, p.z));
       }
 
       function updateCamera(now) {
@@ -1664,13 +1955,30 @@
 
           const camPt = roam.curve.getPoint(Math.max(0, eased - 0.14));
           const lookAhead = roam.curve.getPoint(Math.min(1, eased + 0.16));
-          const desiredCamPos = new THREE.Vector3(camPt.x, 1.85, camPt.z);
+          const desiredCamPos = new THREE.Vector3(camPt.x, 1.78, camPt.z);
           const desiredLook = eased > 0.72
             ? new THREE.Vector3().lerpVectors(new THREE.Vector3(lookAhead.x, 1.2, lookAhead.z), roam.targetEntry.worldCenter, (eased - 0.72) / 0.28)
             : new THREE.Vector3(lookAhead.x, 1.25, lookAhead.z);
 
           camera.position.lerp(desiredCamPos, 0.16);
           camCtrl.target.lerp(desiredLook, 0.16);
+          camera.lookAt(camCtrl.target);
+          return;
+        }
+        if (walkState.active) {
+          const speed = 0.065;
+          const fwdX = Math.sin(walkState.yaw), fwdZ = Math.cos(walkState.yaw);
+          const rightX = Math.cos(walkState.yaw), rightZ = -Math.sin(walkState.yaw);
+          if (walkState.keys.fwd) { walkState.pos.x += fwdX * speed; walkState.pos.z += fwdZ * speed; }
+          if (walkState.keys.back) { walkState.pos.x -= fwdX * speed; walkState.pos.z -= fwdZ * speed; }
+          if (walkState.keys.left) { walkState.pos.x += rightX * speed; walkState.pos.z += rightZ * speed; }
+          if (walkState.keys.right) { walkState.pos.x -= rightX * speed; walkState.pos.z -= rightZ * speed; }
+          clampToRoom(walkState.pos);
+          camera.position.lerp(walkState.pos, 0.24);
+          const lookX = camera.position.x + Math.sin(walkState.yaw) * Math.cos(walkState.pitch);
+          const lookY = camera.position.y + Math.sin(walkState.pitch);
+          const lookZ = camera.position.z + Math.cos(walkState.yaw) * Math.cos(walkState.pitch);
+          camCtrl.target.set(lookX, lookY, lookZ);
           camera.lookAt(camCtrl.target);
           return;
         }
@@ -1717,7 +2025,10 @@
           const dx = e.clientX - camCtrl.lastPos.x, dy = e.clientY - camCtrl.lastPos.y;
           camCtrl.lastPos = { x: e.clientX, y: e.clientY };
           if (Math.hypot(e.clientX - camCtrl.downPos.x, e.clientY - camCtrl.downPos.y) > 4) camCtrl.moved = true;
-          if (camCtrl.isPanning) {
+          if (walkState.active) {
+            walkState.yaw -= dx * 0.0055;
+            walkState.pitch = Math.max(-0.65, Math.min(0.65, walkState.pitch - dy * 0.0045));
+          } else if (camCtrl.isPanning) {
             const sp = camCtrl.desiredRadius * 0.0014;
             const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
             camCtrl.desiredTarget.addScaledVector(right, -dx * sp);
@@ -1758,10 +2069,25 @@
           if (hit) handleCellClick(hit.userData.shelfId, hit.userData.row);
         }
       });
+      canvas.addEventListener('dblclick', e => {
+        if (state.viewMode !== '3d') return;
+        const hit = hitTestCell(e.clientX, e.clientY);
+        if (hit) {
+          const entry = cellRegistry.get(hit.userData.key);
+          if (entry) startRoamFromDoor(entry, `${hit.userData.shelfId} ${t('rowShort')}${hit.userData.row}`);
+        }
+      });
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
         if (roam.active) finishRoamAndFocus();
-        camCtrl.desiredRadius = Math.max(3.5, Math.min(30, camCtrl.desiredRadius + e.deltaY * 0.012));
+        if (walkState.active) {
+          const step = -Math.sign(e.deltaY) * 0.45;
+          walkState.pos.x += Math.sin(walkState.yaw) * step;
+          walkState.pos.z += Math.cos(walkState.yaw) * step;
+          clampToRoom(walkState.pos);
+          return;
+        }
+        camCtrl.desiredRadius = Math.max(3.2, Math.min(30, camCtrl.desiredRadius + e.deltaY * 0.012));
       }, { passive: false });
       canvas.addEventListener('touchstart', e => {
         if (roam.active) finishRoamAndFocus();
@@ -1779,11 +2105,16 @@
           const dx = e.touches[0].clientX - camCtrl.lastPos.x, dy = e.touches[0].clientY - camCtrl.lastPos.y;
           camCtrl.lastPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           if (Math.hypot(e.touches[0].clientX - camCtrl.downPos.x, e.touches[0].clientY - camCtrl.downPos.y) > 6) camCtrl.moved = true;
-          camCtrl.desiredTheta -= dx * 0.008;
-          camCtrl.desiredPhi = Math.max(0.04, Math.min(Math.PI / 2 - 0.05, camCtrl.desiredPhi - dy * 0.008));
+          if (walkState.active) {
+            walkState.yaw -= dx * 0.0065;
+            walkState.pitch = Math.max(-0.65, Math.min(0.65, walkState.pitch - dy * 0.005));
+          } else {
+            camCtrl.desiredTheta -= dx * 0.008;
+            camCtrl.desiredPhi = Math.max(0.04, Math.min(Math.PI / 2 - 0.05, camCtrl.desiredPhi - dy * 0.008));
+          }
         } else if (e.touches.length === 2) {
           const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          camCtrl.desiredRadius = Math.max(3.5, Math.min(30, camCtrl.desiredRadius + (camCtrl.pinchDist - dist) * 0.04));
+          camCtrl.desiredRadius = Math.max(3.2, Math.min(30, camCtrl.desiredRadius + (camCtrl.pinchDist - dist) * 0.04));
           camCtrl.pinchDist = dist;
         }
       }, { passive: true });
@@ -1817,6 +2148,10 @@
           const s = 1 + Math.sin(clockTick * 2.2) * 0.14;
           beaconRing.scale.set(s, s, 1);
         }
+        if (selOutline.visible) {
+          selOutline.material.opacity = 0.65 + Math.sin(clockTick * 3.0) * 0.35;
+        }
+        if (typeof drawMiniMap === 'function') drawMiniMap();
         renderer.render(scene, camera);
       }
 
@@ -2042,6 +2377,12 @@
         document.getElementById('cam-iso').textContent = t('camIso');
         document.getElementById('cam-top').textContent = t('camTop');
         document.getElementById('cam-door').textContent = t('camDoor');
+        const camTableEl = document.getElementById('cam-table');
+        if (camTableEl) camTableEl.textContent = state.lang === 'ar' ? 'طاولة القراءة' : 'Reading Table';
+        const in3dEl = document.getElementById('in3d-search');
+        if (in3dEl) in3dEl.placeholder = state.lang === 'ar' ? 'ابحث عن كتاب أو رف...' : 'Find book or shelf...';
+        const mmLbl = document.getElementById('minimap-label');
+        if (mmLbl) mmLbl.textContent = state.lang === 'ar' ? 'المخطط · انقر على رف' : 'Floor Plan · Click Shelf';
         document.getElementById('controls-hint').textContent = t('hintControls');
         document.getElementById('btn-stop-roam').textContent = t('skip');
         document.getElementById('btn-exit-paint').textContent = t('done');
@@ -2930,7 +3271,7 @@
         showToast(t('regNote'));
       });
 
-      ['iso', 'top', 'door'].forEach(p => document.getElementById(`cam-${p}`).addEventListener('click', () => applyCameraPreset(p)));
+      ['iso', 'top', 'door', 'table'].forEach(p => document.getElementById(`cam-${p}`).addEventListener('click', () => applyCameraPreset(p)));
       document.getElementById('btn-zoom-in').addEventListener('click', () => { if (roam.active) finishRoamAndFocus(); camCtrl.desiredRadius = Math.max(3.5, camCtrl.desiredRadius - 2.4); });
       document.getElementById('btn-zoom-out').addEventListener('click', () => { if (roam.active) finishRoamAndFocus(); camCtrl.desiredRadius = Math.min(30, camCtrl.desiredRadius + 2.4); });
       document.getElementById('btn-toggle-walls').addEventListener('click', () => { wallsGroup.visible = !wallsGroup.visible; });
@@ -2944,63 +3285,206 @@
       });
 
 
-      // ===== UPGRADE LAYER: 3D decor, lighting modes, quick find =====
+      // ===== UPGRADE LAYER: Photorealistic 3D Decor, 3-Mode Lighting, Mini-Map, Walk Mode & In-3D Search =====
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const L = (en, ar) => state.lang === 'ar' ? ar : en;
-      const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); };
+      const tex = (w, h, draw) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        draw(c.getContext('2d'), w, h);
+        const t2 = new THREE.CanvasTexture(c);
+        t2.encoding = THREE.sRGBEncoding;
+        return t2;
+      };
       const std = (o) => new THREE.MeshStandardMaterial(o);
       const decor = new THREE.Group(); scene.add(decor);
-      function put(geo, mat, x, y, z, parent = decor) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+      function put(geo, mat, x, y, z, parent = decor) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.castShadow = m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      }
       const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
       const cyl = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 24);
-      const brass = std({ color: 0x8EB69B, metalness: 0.7, roughness: 0.3 });
-      const wood = std({ map: walnutGrainTex, roughness: 0.4 });
-      const leather = std({ color: 0x235347, roughness: 0.6 });
+      const brass = std({ color: 0xD4AF6A, metalness: 0.82, roughness: 0.24 });
+      const darkBrass = std({ color: 0x8F6B35, metalness: 0.78, roughness: 0.32 });
+      const wood = std({ map: walnutTex.map, bumpMap: walnutTex.bumpMap, bumpScale: 0.015, roughness: 0.38, metalness: 0.08 });
+      const leather = std({ color: 0x67343A, roughness: 0.48, metalness: 0.06 });
+      const darkLeather = std({ color: 0x4B2227, roughness: 0.52, metalness: 0.05 });
 
-      // Geometric carpet with eight-point stars
+      // 1. Woven Oxblood & Antique-Gold Geometric Heritage Carpet with Fringe
       const rugTex = tex(768, 512, (g, w, h) => {
-        g.fillStyle = '#163832'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = '#8EB69B';
-        [14, 30, 54].forEach((p, i) => { g.lineWidth = i === 1 ? 8 : 3; g.strokeRect(p, p, w - 2 * p, h - 2 * p); });
-        for (let x = 128; x < w - 60; x += 128) for (let y = 128; y < h - 60; y += 128)
-          for (let k = 0; k < 2; k++) { g.save(); g.translate(x, y); g.rotate(k * Math.PI / 4); g.lineWidth = 3; g.strokeRect(-34, -34, 68, 68); g.restore(); }
+        g.fillStyle = '#5D292F'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#431C21'; g.fillRect(18, 18, w - 36, h - 36);
+        g.fillStyle = '#67343A'; g.fillRect(46, 46, w - 92, h - 92);
+        g.strokeStyle = '#D4BE9D';
+        [14, 30, 50].forEach((p, i) => { g.lineWidth = i === 1 ? 7 : 3; g.strokeRect(p, p, w - 2 * p, h - 2 * p); });
+        for (let x = 128; x < w - 60; x += 128) for (let y = 128; y < h - 60; y += 128) {
+          for (let k = 0; k < 2; k++) {
+            g.save(); g.translate(x, y); g.rotate(k * Math.PI / 4);
+            g.strokeStyle = '#D4BE9D'; g.lineWidth = 3; g.strokeRect(-34, -34, 68, 68);
+            g.restore();
+          }
+          g.fillStyle = '#C8A96A'; g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill();
+        }
+        // Subtle woven yarn lines
+        g.strokeStyle = 'rgba(237,226,207,0.06)'; g.lineWidth = 1;
+        for (let y = 0; y < h; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
       });
       const CX = 0.5, CZ = -0.9;
-      const rug = put(new THREE.PlaneGeometry(5, 3.3), std({ map: rugTex, roughness: 0.95 }), CX, 0.025, CZ);
+      const rug = put(new THREE.PlaneGeometry(5.2, 3.45), std({ map: rugTex, roughness: 0.94 }), CX, 0.024, CZ);
       rug.rotation.x = -Math.PI / 2;
+      // Cream fringe along left & right carpet edges
+      const fringeMat = std({ color: 0xEDE2CF, roughness: 0.95 });
+      [-2.66, 2.66].forEach(dx => put(box(0.11, 0.012, 3.42), fringeMat, CX + dx, 0.014, CZ));
 
-      // Reading table, chairs, banker lamps and open books
-      put(box(2.8, 0.08, 1.15), wood, CX, 0.76, CZ);
-      [-1.28, 1.28].forEach(x => [-0.46, 0.46].forEach(z => put(cyl(0.055, 0.04, 0.72), wood, CX + x, 0.38, CZ + z)));
-      [-0.8, 0, 0.8].forEach(x => [-1, 1].forEach(s => {
-        const z = CZ + s * 0.85;
-        put(box(0.46, 0.08, 0.44), leather, CX + x, 0.46, z);
-        put(box(0.46, 0.55, 0.06), wood, CX + x, 0.79, z + s * 0.21);
-        [-0.19, 0.19].forEach(a => [-0.18, 0.18].forEach(b => put(box(0.04, 0.43, 0.04), wood, CX + x + a, 0.22, z + b)));
+      // 2. Beveled Walnut Reading Table, Tufted Oxblood Leather Chairs, Classic Emerald Banker Lamps & Manuscripts
+      put(box(2.9, 0.085, 1.22), wood, CX, 0.76, CZ);
+      put(box(2.74, 0.07, 1.06), wood, CX, 0.69, CZ);
+      // Leather desk blotter in center
+      put(box(0.85, 0.012, 0.52), darkLeather, CX, 0.808, CZ);
+      [-1.30, 1.30].forEach(x => [-0.48, 0.48].forEach(z => {
+        put(cyl(0.056, 0.042, 0.68), wood, CX + x, 0.36, CZ + z);
+        put(cyl(0.044, 0.040, 0.08), brass, CX + x, 0.04, CZ + z);
       }));
+      [-0.85, 0, 0.85].forEach(x => [-1, 1].forEach(s => {
+        const z = CZ + s * 0.88;
+        put(box(0.48, 0.085, 0.46), leather, CX + x, 0.46, z);
+        put(box(0.48, 0.56, 0.065), wood, CX + x, 0.79, z + s * 0.21);
+        put(box(0.38, 0.38, 0.04), leather, CX + x, 0.80, z + s * 0.175);
+        [-0.22, 0.22].forEach(ax => put(box(0.045, 0.045, 0.40), wood, CX + x + ax, 0.64, z + s * 0.02));
+        [-0.20, 0.20].forEach(a => [-0.19, 0.19].forEach(b => put(box(0.042, 0.44, 0.042), wood, CX + x + a, 0.22, z + b)));
+      }));
+
+      // Classic Brass & Emerald-Glass Banker's Lamps with Warm Point Lights
       const lampLights = [];
-      [-0.75, 0.75].forEach(x => {
-        put(cyl(0.12, 0.14, 0.03), brass, CX + x, 0.815, CZ);
-        put(cyl(0.014, 0.014, 0.34), brass, CX + x, 0.99, CZ);
-        put(cyl(0.07, 0.17, 0.13), std({ color: 0x8EB69B, emissive: 0x8EB69B, emissiveIntensity: 0.4, roughness: 0.2 }), CX + x, 1.2, CZ);
-        const p = new THREE.PointLight(0xCFEBD6, 0.35, 4, 2); p.position.set(CX + x, 1.1, CZ); decor.add(p); lampLights.push(p);
+      const lampShades = [];
+      [-0.82, 0.82].forEach(x => {
+        put(cyl(0.12, 0.145, 0.032), brass, CX + x, 0.818, CZ);
+        put(cyl(0.015, 0.016, 0.34), brass, CX + x, 0.99, CZ);
+        const shadeMat = std({ color: 0x1D6B4A, emissive: 0x2F8F62, emissiveIntensity: 0.45, roughness: 0.18, metalness: 0.1 });
+        lampShades.push(shadeMat);
+        put(cyl(0.075, 0.175, 0.135), shadeMat, CX + x, 1.20, CZ);
+        const p = new THREE.PointLight(0xFFD594, 0.55, 5.5, 2);
+        p.position.set(CX + x, 1.12, CZ);
+        decor.add(p);
+        lampLights.push(p);
       });
-      const page = std({ color: 0xEAF7EC, roughness: 0.9 });
-      [-0.14, 0.14].forEach(dx => { put(box(0.28, 0.025, 0.38), page, CX + dx, 0.815, CZ + 0.22).rotation.z = dx > 0 ? 0.07 : -0.07; });
 
-      // Globe on a brass stand
-      const globe = put(new THREE.SphereGeometry(0.28, 32, 24), std({ map: tex(512, 256, (g, w, h) => {
-        g.fillStyle = '#235347'; g.fillRect(0, 0, w, h); g.fillStyle = '#8EB69B';
-        for (let i = 0; i < 70; i++) { g.beginPath(); g.ellipse((i * 137) % w, 50 + (i * 71) % 156, 8 + i % 23, 5 + i % 13, i, 0, 7); g.fill(); }
-      }), roughness: 0.45 }), 3.7, 0.98, CZ);
-      put(cyl(0.025, 0.025, 0.7), brass, 3.7, 0.36, CZ); put(cyl(0.22, 0.26, 0.05), wood, 3.7, 0.04, CZ);
-      put(new THREE.TorusGeometry(0.32, 0.012, 8, 48), brass, 3.7, 0.98, CZ);
+      // Open Illuminated Manuscript + Bookmark Ribbon + Stacked Kitabs on Table
+      const pageMat = std({ color: 0xF7EFE0, roughness: 0.9 });
+      [-0.14, 0.14].forEach(dx => {
+        put(box(0.28, 0.024, 0.38), pageMat, CX + dx, 0.822, CZ + 0.18).rotation.z = dx > 0 ? 0.07 : -0.07;
+      });
+      put(box(0.02, 0.01, 0.44), leather, CX, 0.824, CZ + 0.22);
+      // Small stack of reference kitabs
+      put(box(0.26, 0.045, 0.34), leather, CX - 0.36, 0.825, CZ - 0.26).rotation.y = 0.14;
+      put(box(0.23, 0.040, 0.30), std({ color: 0x2F483A, roughness: 0.6 }), CX - 0.35, 0.868, CZ - 0.25).rotation.y = -0.08;
 
-      // Gold-tooled book spines
+      // 3. Hanging Brass Heritage Chandeliers (2)
+      const chandelierBulbs = [];
+      [-0.85, 1.85].forEach(cx => {
+        const ch = new THREE.Group();
+        ch.position.set(cx, 2.86, CZ);
+        put(cyl(0.014, 0.014, 0.52), darkBrass, 0, -0.26, 0, ch);
+        put(new THREE.TorusGeometry(0.42, 0.018, 10, 32), brass, 0, -0.52, 0, ch).rotation.x = Math.PI / 2;
+        for (let k = 0; k < 4; k++) {
+          const ang = (k * Math.PI) / 2;
+          const bx = Math.cos(ang) * 0.42, bz = Math.sin(ang) * 0.42;
+          const bMat = std({ color: 0xFFF3D1, emissive: 0xFFCA7A, emissiveIntensity: 0.65, roughness: 0.2 });
+          chandelierBulbs.push(bMat);
+          put(new THREE.SphereGeometry(0.068, 14, 14), bMat, bx, -0.46, bz, ch);
+        }
+        const cp = new THREE.PointLight(0xFFE1B0, 0.45, 9, 2);
+        cp.position.set(0, -0.62, 0);
+        ch.add(cp);
+        lampLights.push(cp);
+        decor.add(ch);
+      });
+
+      // 4. Antique Parchment & Brass Globe on Turned Walnut Stand
+      const globe = put(new THREE.SphereGeometry(0.29, 32, 24), std({ map: tex(512, 256, (g, w, h) => {
+        g.fillStyle = '#D4BE9D'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(103,52,58,0.18)'; g.lineWidth = 1;
+        for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+        for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+        g.fillStyle = '#8A603E';
+        for (let i = 0; i < 65; i++) { g.beginPath(); g.ellipse((i * 137) % w, 46 + (i * 71) % 164, 9 + i % 24, 5 + i % 14, i, 0, 7); g.fill(); }
+      }), roughness: 0.40, metalness: 0.08 }), 3.65, 1.00, CZ);
+      put(cyl(0.026, 0.028, 0.72), brass, 3.65, 0.36, CZ);
+      put(cyl(0.22, 0.27, 0.055), wood, 3.65, 0.04, CZ);
+      put(new THREE.TorusGeometry(0.33, 0.014, 10, 48), brass, 3.65, 1.00, CZ);
+
+      // 5. Rolling Brass & Walnut Library Ladder on North Wall
+      const ladderX = -0.44, ladderZ = ROOM.northWallZ + COL_DEPTH + 0.16;
+      const railLen = 8.4;
+      put(cyl(0.016, 0.016, railLen), brass, 0.68, totalShelfHeight - 0.18, ROOM.northWallZ + COL_DEPTH + 0.05).rotation.z = Math.PI / 2;
+      const ladderGrp = new THREE.Group();
+      ladderGrp.position.set(ladderX, 0, ladderZ);
+      ladderGrp.rotation.x = -0.18;
+      [-0.22, 0.22].forEach(lx => put(box(0.036, 2.52, 0.055), wood, lx, 1.26, 0, ladderGrp));
+      for (let st = 0; st < 7; st++) put(box(0.42, 0.028, 0.07), wood, 0, 0.32 + st * 0.32, 0, ladderGrp);
+      [-0.22, 0.22].forEach(lx => put(new THREE.TorusGeometry(0.045, 0.01, 8, 16), brass, lx, 2.48, -0.02, ladderGrp));
+      decor.add(ladderGrp);
+
+      // 6. Arched Heritage Windows + Soft Sunbeam Light Shafts (West & South-East Walls)
+      const windowGlassMats = [];
+      const sunbeamMeshes = [];
+      function addHeritageWindow(x, z, rotY) {
+        const wg = new THREE.Group();
+        wg.position.set(x, 1.62, z);
+        wg.rotation.y = rotY;
+        const gMat = new THREE.MeshBasicMaterial({ color: 0xFFF3D4, transparent: true, opacity: 0.78 });
+        windowGlassMats.push(gMat);
+        // Frame + glass
+        put(box(1.18, 1.68, 0.09), wood, 0, 0, 0, wg);
+        put(box(1.02, 1.52, 0.10), gMat, 0, 0, 0.01, wg);
+        // Mullions
+        put(box(0.045, 1.54, 0.12), wood, 0, 0, 0.01, wg);
+        [-0.38, 0.32].forEach(my => put(box(1.04, 0.045, 0.12), wood, 0, my, 0.01, wg));
+        // Soft volumetric sunbeam cone slanting into room
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: 0xFFE9BA, transparent: true, opacity: 0.075, depthWrite: false, side: THREE.DoubleSide
+        });
+        const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 3.6), beamMat);
+        beam.position.set(0, -0.78, 1.25);
+        beam.rotation.x = -0.92;
+        wg.add(beam);
+        sunbeamMeshes.push(beam);
+        wallsGroup.add(wg);
+      }
+      addHeritageWindow(ROOM.westWallX + 0.03, -2.55, Math.PI / 2);
+      addHeritageWindow(ROOM.westWallX + 0.03, -0.75, Math.PI / 2);
+      addHeritageWindow(4.65, ROOM.southWallZ - 0.03, Math.PI);
+
+      // 7. Framed Calligraphy Wall Plaque + Corner Potted Plants
+      const plaqueTex = tex(256, 160, (g, w, h) => {
+        g.fillStyle = '#2B1F1A'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#D4AF6A'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = '#EDE2CF'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '700 46px Amiri, serif'; g.fillText('اقرأ باسم ربك', w / 2, h / 2);
+      });
+      const plaque = put(box(1.25, 0.78, 0.05), std({ map: plaqueTex, roughness: 0.5 }), 3.15, 1.78, ROOM.southWallZ - 0.04, wallsGroup);
+      plaque.rotation.y = Math.PI;
+
+      const potMat = std({ color: 0x7A422B, roughness: 0.65 });
+      const leafMat = std({ color: 0x355E3B, roughness: 0.68 });
+      [[ROOM.westWallX + 0.58, ROOM.northWallZ + 0.58], [ROOM.eastWallX - 0.58, ROOM.southWallZ - 0.58]].forEach(([px, pz]) => {
+        put(cyl(0.22, 0.16, 0.42), potMat, px, 0.21, pz);
+        put(cyl(0.23, 0.23, 0.04), brass, px, 0.41, pz);
+        for (let f = 0; f < 6; f++) {
+          const ang = (f * Math.PI * 2) / 6;
+          const frond = put(new THREE.ConeGeometry(0.14, 0.68, 6), leafMat, px + Math.cos(ang) * 0.15, 0.76, pz + Math.sin(ang) * 0.15);
+          frond.rotation.z = -Math.cos(ang) * 0.45;
+          frond.rotation.x = Math.sin(ang) * 0.45;
+        }
+      });
+
+      // 8. Gold-Tooled Book Spines (Original Heritage Gold Bands)
       const spineTex = tex(64, 256, (g) => {
         g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 256);
-        g.fillStyle = '#DAF1DE'; [18, 30, 208, 226].forEach(y => g.fillRect(0, y, 64, 5));
-        g.strokeStyle = '#DAF1DE'; g.lineWidth = 3; g.strokeRect(10, 70, 44, 80);
+        g.fillStyle = '#E5C57B'; [18, 30, 208, 226].forEach(y => g.fillRect(0, y, 64, 5));
+        g.strokeStyle = '#E5C57B'; g.lineWidth = 3; g.strokeRect(10, 72, 44, 78);
       });
       const baseRebuild = rebuildAllBookMeshes;
       rebuildAllBookMeshes = function () {
@@ -3008,36 +3492,256 @@
         cellRegistry.forEach(e => e.booksGroup.children.forEach(m => { m.material.map = spineTex; m.material.needsUpdate = true; }));
       };
 
-      // Floating dust motes
-      const dustPos = new Float32Array(450);
-      for (let i = 0; i < 450; i += 3) { dustPos[i] = Math.random() * 9 - 4; dustPos[i + 1] = Math.random() * 3; dustPos[i + 2] = Math.random() * 7 - 4.5; }
-      const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xDAF1DE, size: 0.025, transparent: true, opacity: 0.5, depthWrite: false }));
+      // 9. Warm Golden Floating Dust Motes
+      const dustPos = new Float32Array(540);
+      for (let i = 0; i < 540; i += 3) {
+        dustPos[i] = Math.random() * 10 - 4.5;
+        dustPos[i + 1] = 0.3 + Math.random() * 2.6;
+        dustPos[i + 2] = Math.random() * 7.2 - 4.4;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xFFE8B5, size: 0.026, transparent: true, opacity: 0.48, depthWrite: false }));
       if (!calm) decor.add(dust);
 
-      // Evening mode, auto tour, snapshot
-      const baseLights = scene.children.filter(o => o.isLight).map(o => [o, o.intensity]);
-      let night = false, tour = false;
+      // 10. Realistic 3-Stage Lighting Cycle (Morning Sun -> Golden Hour -> Evening Lamp) + Auto Tour + Snapshot
+      const LIGHTING_MODES = [
+        {
+          name: 'Morning Sun', nameAr: 'ضوء الصباح',
+          bg: 'radial-gradient(circle at 50% 35%, #4A382E 0%, #1C1512 80%)',
+          fog: 0x1E1612, amb: [0xFFF3DE, 0.56], hemi: [0xFFF8EB, 0x3D2A20, 0.50],
+          dir: [0xFFF1D6, 1.08, [8, 16, 9]], fill: 0.34, lamps: 0.50,
+          win: 0xFFF3D4, beam: 0.075, exp: 1.12
+        },
+        {
+          name: 'Golden Hour', nameAr: 'وقت الغروب الذهبي',
+          bg: 'radial-gradient(circle at 50% 35%, #5C3928 0%, #1A100C 82%)',
+          fog: 0x22140E, amb: [0xFFD6A5, 0.42], hemi: [0xFFBE7B, 0x2F1B12, 0.38],
+          dir: [0xFFB366, 1.25, [-11, 8, 5]], fill: 0.24, lamps: 0.95,
+          win: 0xFFBA6B, beam: 0.115, exp: 1.08
+        },
+        {
+          name: 'Evening Lamp', nameAr: 'إضاءة المساء الدافئة',
+          bg: 'radial-gradient(circle at 50% 35%, #231915 0%, #090605 85%)',
+          fog: 0x0B0807, amb: [0x8A7868, 0.20], hemi: [0x5B6982, 0x1F1510, 0.22],
+          dir: [0x9FB7E0, 0.26, [-8, 12, 8]], fill: 0.10, lamps: 1.75,
+          win: 0x3D5270, beam: 0.032, exp: 1.02
+        }
+      ];
+      let lightModeIdx = 0;
+      let tour = false;
+
+      function applyLightingMode(idx) {
+        lightModeIdx = idx % LIGHTING_MODES.length;
+        const m = LIGHTING_MODES[lightModeIdx];
+        viewerSection.style.background = m.bg;
+        if (scene.fog) scene.fog.color.setHex(m.fog);
+        ambLight.color.setHex(m.amb[0]); ambLight.intensity = m.amb[1];
+        hemiLight.color.setHex(m.hemi[0]); hemiLight.groundColor.setHex(m.hemi[1]); hemiLight.intensity = m.hemi[2];
+        dirLight.color.setHex(m.dir[0]); dirLight.intensity = m.dir[1]; dirLight.position.set(...m.dir[2]);
+        warmFill.intensity = m.fill;
+        lampLights.forEach(p => { p.intensity = m.lamps; });
+        lampShades.forEach(s => { s.emissiveIntensity = lightModeIdx === 2 ? 0.95 : 0.45; });
+        chandelierBulbs.forEach(b => { b.emissiveIntensity = lightModeIdx === 2 ? 1.2 : 0.55; });
+        windowGlassMats.forEach(g => { g.color.setHex(m.win); });
+        sunbeamMeshes.forEach(b => { b.material.opacity = m.beam; b.material.color.setHex(m.win); });
+        renderer.toneMappingExposure = m.exp;
+      }
+
       const tools = document.getElementById('btn-zoom-in').parentElement;
       function tool(icon, label, fn) {
         const b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
-        b.className = 'w-9 h-9 rounded-lg glass-dark text-[#8EB69B] flex items-center justify-center';
+        b.className = 'w-9 h-9 rounded-lg glass-dark flex items-center justify-center transition';
         b.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i>`; b.onclick = () => fn(b); tools.appendChild(b);
+        return b;
       }
-      tool('moon', 'Evening light', b => {
-        night = !night; b.setAttribute('aria-pressed', night);
-        baseLights.forEach(([l, i]) => { l.intensity = night ? i * 0.32 : i; });
-        lampLights.forEach(p => { p.intensity = night ? 1.6 : 0.35; });
-        viewerSection.style.background = night ? '#020F10' : 'radial-gradient(circle at 50% 35%, #235347 0%, #051F20 78%)';
+      const btnLightCycle = tool('sun-moon', 'Cycle Lighting (Morning / Golden / Evening) [L]', b => {
+        applyLightingMode(lightModeIdx + 1);
+        b.setAttribute('aria-pressed', lightModeIdx !== 0);
+        const m = LIGHTING_MODES[lightModeIdx];
+        showToast(state.lang === 'ar' ? m.nameAr : m.name);
       });
       tool('rotate-3d', 'Auto tour', b => { tour = !tour; b.setAttribute('aria-pressed', tour); });
-      tool('camera', 'Save snapshot', () => { renderer.render(scene, camera); const a = document.createElement('a'); a.download = 'makthaba-3d.png'; a.href = canvas.toDataURL(); a.click(); });
+      tool('camera', 'Save HD snapshot', () => {
+        renderer.render(scene, camera);
+        const a = document.createElement('a'); a.download = 'makthaba-3d.png'; a.href = canvas.toDataURL('image/png'); a.click();
+        showToast(state.lang === 'ar' ? 'تم حفظ صورة ثلاثية الأبعاد' : 'Saved 3D snapshot');
+      });
       canvas.addEventListener('pointerdown', () => { tour = false; });
+
+      // 11. Interactive 2D Floor-Plan Mini-Map
+      const miniCanvas = document.getElementById('minimap-canvas');
+      const miniBox = document.getElementById('minimap-3d');
+      const miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
+      const MM = { minX: ROOM.westWallX - 0.8, maxX: ROOM.eastWallX + 0.8, minZ: ROOM.northWallZ - 0.8, maxZ: ROOM.southWallZ + 0.8 };
+      function worldToMini(wx, wz) {
+        const pad = 12, w = miniCanvas.width - pad * 2, h = miniCanvas.height - pad * 2;
+        return [
+          pad + ((wx - MM.minX) / (MM.maxX - MM.minX)) * w,
+          pad + ((wz - MM.minZ) / (MM.maxZ - MM.minZ)) * h
+        ];
+      }
+      function drawMiniMap() {
+        if (!miniCtx || !miniBox || miniBox.classList.contains('hidden')) return;
+        const g = miniCtx, W = miniCanvas.width, H = miniCanvas.height;
+        g.clearRect(0, 0, W, H);
+        g.fillStyle = '#1C1512'; g.fillRect(0, 0, W, H);
+
+        // Room floor polygon
+        g.beginPath();
+        const poly = [
+          [ROOM.westWallX, ROOM.northWallZ], [ROOM.eastWallX, ROOM.northWallZ],
+          [ROOM.eastWallX, ROOM.southWallZ], [ROOM.southLeftEdge, ROOM.southWallZ],
+          [ROOM.westWallX, ROOM.swEndZ]
+        ];
+        poly.forEach(([x, z], idx) => { const [mx, my] = worldToMini(x, z); if (idx === 0) g.moveTo(mx, my); else g.lineTo(mx, my); });
+        g.closePath();
+        g.fillStyle = '#3A2A22'; g.fill();
+        g.strokeStyle = '#9A704F'; g.lineWidth = 1.5; g.stroke();
+
+        // Reading table
+        const [tx, ty] = worldToMini(CX, CZ);
+        g.fillStyle = '#67343A'; g.fillRect(tx - 15, ty - 7, 30, 14);
+
+        // Entrance door
+        const [dx, dy] = worldToMini(ROOM.doorCenterX, ROOM.northWallZ);
+        g.fillStyle = '#E8C27A'; g.fillRect(dx - 8, dy - 3, 16, 6);
+
+        // 23 Shelf columns
+        const selShelf = state.selectedCellKey ? state.selectedCellKey.split('::')[0] : null;
+        SHELVES.forEach(s => {
+          const [sx, sy] = worldToMini(s.pos_x, s.pos_z);
+          g.save();
+          g.translate(sx, sy);
+          g.rotate(-s.rotation_y);
+          const isSel = s.shelf_id === selShelf;
+          g.fillStyle = isSel ? '#FFE299' : '#B58963';
+          g.fillRect(-5.5, -2.5, 11, 5);
+          if (isSel) {
+            g.strokeStyle = '#67343A'; g.lineWidth = 1.5; g.strokeRect(-7, -4, 14, 8);
+          }
+          g.restore();
+        });
+
+        // Camera position & view cone
+        const [cx, cy] = worldToMini(camera.position.x, camera.position.z);
+        const [lx, ly] = worldToMini(camCtrl.target.x, camCtrl.target.z);
+        const ang = Math.atan2(ly - cy, lx - cx);
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(ang);
+        g.fillStyle = 'rgba(232,194,122,0.22)';
+        g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 22, -0.45, 0.45); g.closePath(); g.fill();
+        g.fillStyle = '#EDE2CF';
+        g.beginPath(); g.arc(0, 0, 3.2, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+      if (miniCanvas) {
+        miniCanvas.addEventListener('click', e => {
+          const rect = miniCanvas.getBoundingClientRect();
+          const mx = (e.clientX - rect.left) * (miniCanvas.width / rect.width);
+          const my = (e.clientY - rect.top) * (miniCanvas.height / rect.height);
+          let best = null, bestD = 18;
+          SHELVES.forEach(s => {
+            const [sx, sy] = worldToMini(s.pos_x, s.pos_z);
+            const d = Math.hypot(sx - mx, sy - my);
+            if (d < bestD) { bestD = d; best = s; }
+          });
+          if (best) handleCellClick(best.shelf_id, 3);
+        });
+      }
+      document.getElementById('btn-toggle-minimap')?.addEventListener('click', () => {
+        if (!miniBox) return;
+        const isHidden = miniBox.classList.contains('hidden');
+        miniBox.classList.toggle('hidden', !isHidden);
+        if (isHidden) miniBox.classList.remove('sm:block');
+      });
+
+      // 12. Walk Mode Button, On-Screen Walk Pad & Keyboard Shortcuts
+      document.getElementById('btn-walk-mode')?.addEventListener('click', () => toggleWalkMode());
+      document.querySelectorAll('#walk-pad [data-walk]').forEach(btn => {
+        const dir = btn.dataset.walk;
+        const on = () => { walkState.keys[dir] = true; };
+        const off = () => { walkState.keys[dir] = false; };
+        btn.addEventListener('pointerdown', on);
+        btn.addEventListener('pointerup', off);
+        btn.addEventListener('pointerleave', off);
+        btn.addEventListener('pointercancel', off);
+      });
+      document.addEventListener('keydown', e => {
+        if (state.viewMode !== '3d' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') { if (!walkState.active) toggleWalkMode(true); walkState.keys.fwd = true; }
+        else if (k === 's' || e.key === 'ArrowDown') { if (!walkState.active) toggleWalkMode(true); walkState.keys.back = true; }
+        else if (k === 'a' || e.key === 'ArrowLeft') { if (!walkState.active) toggleWalkMode(true); walkState.keys.left = true; }
+        else if (k === 'd' || e.key === 'ArrowRight') { if (!walkState.active) toggleWalkMode(true); walkState.keys.right = true; }
+        else if (k === '1') applyCameraPreset('iso');
+        else if (k === '2') applyCameraPreset('top');
+        else if (k === '3') applyCameraPreset('door');
+        else if (k === '4') applyCameraPreset('table');
+        else if (k === 'l') btnLightCycle.click();
+        else if (k === 'm') document.getElementById('btn-toggle-minimap')?.click();
+        else if (k === 'r') applyCameraPreset('iso');
+        else if (e.key === 'Escape') document.getElementById('btn-close-inspector')?.click();
+      });
+      document.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') walkState.keys.fwd = false;
+        if (k === 's' || e.key === 'ArrowDown') walkState.keys.back = false;
+        if (k === 'a' || e.key === 'ArrowLeft') walkState.keys.left = false;
+        if (k === 'd' || e.key === 'ArrowRight') walkState.keys.right = false;
+      });
+
+      // 13. In-3D Quick Book & Shelf Jump Bar
+      const in3dInput = document.getElementById('in3d-search');
+      const in3dResults = document.getElementById('in3d-results');
+      if (in3dInput && in3dResults) {
+        const renderIn3dHits = () => {
+          const raw = in3dInput.value.trim();
+          if (!raw) { in3dResults.classList.add('hidden'); return; }
+          const shelfHits = SHELVES.filter(s => s.shelf_id.toLowerCase().includes(raw.toLowerCase())).slice(0, 3);
+          const bookHits = db.books
+            .map(b => ({ b, s: scoreBookMatch(b, raw) }))
+            .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.b);
+          if (!shelfHits.length && !bookHits.length) {
+            in3dResults.innerHTML = `<div class="px-3 py-2 text-xs text-[#D4BE9D]">${L('No match found', 'لا توجد نتائج')}</div>`;
+          } else {
+            in3dResults.innerHTML = [
+              ...shelfHits.map(s => `<button type="button" data-jump-shelf="${s.shelf_id}" class="w-full text-start px-2.5 py-2 rounded-xl text-xs text-[#EDE2CF] flex items-center justify-between"><span><b class="text-[#E8C27A]">${s.shelf_id}</b> · ${escapeHtml(zoneLabel(s.zone))}</span><span class="text-[10px] opacity-75">3D →</span></button>`),
+              ...bookHits.map(b => `<button type="button" data-jump-bid="${escapeHtml(b.book_id)}" class="w-full text-start px-2.5 py-2 rounded-xl text-xs text-[#EDE2CF] flex items-center gap-2.5">${renderBookCoverHtml(b, 'w-8 h-11')}<div class="min-w-0 flex-1"><div class="font-bold truncate">${escapeHtml(b.title)}</div><div class="text-[10px] text-[#D4BE9D] truncate">${escapeHtml(b.author)} · ${b.volumes[0] ? b.volumes[0].shelf_id + '·R' + b.volumes[0].row : ''}</div></div></button>`)
+            ].join('');
+          }
+          in3dResults.classList.remove('hidden');
+        };
+        in3dInput.addEventListener('input', renderIn3dHits);
+        in3dInput.addEventListener('focus', renderIn3dHits);
+        in3dResults.addEventListener('click', e => {
+          const sbBtn = e.target.closest('[data-jump-shelf]');
+          if (sbBtn) {
+            handleCellClick(sbBtn.dataset.jumpShelf, 3);
+            in3dResults.classList.add('hidden'); in3dInput.value = '';
+            return;
+          }
+          const bBtn = e.target.closest('[data-jump-bid]');
+          if (bBtn) {
+            const bk = getBook(bBtn.dataset.jumpBid);
+            if (bk && bk.volumes.length) locateBookVolumeIn3D(bk.book_id, bk.volumes[0].vol_no, true);
+            in3dResults.classList.add('hidden'); in3dInput.value = '';
+          }
+        });
+        document.addEventListener('click', e => {
+          if (!e.target.closest('#in3d-search-wrap')) in3dResults.classList.add('hidden');
+        });
+      }
+
       (function extras() {
         requestAnimationFrame(extras);
         if (state.viewMode !== '3d') return;
-        if (tour && !roam.active) camCtrl.desiredTheta += 0.002;
-        if (!calm) { globe.rotation.y += 0.004; dust.rotation.y = Math.sin(performance.now() / 9000) * 0.08; }
+        if (tour && !roam.active && !walkState.active) camCtrl.desiredTheta += 0.002;
+        if (!calm) {
+          globe.rotation.y += 0.004;
+          dust.rotation.y = Math.sin(performance.now() / 9000) * 0.08;
+        }
       })();
 
       // Quick find, shelf status and export
@@ -3082,18 +3786,19 @@
       opener.onclick = openFind;
       document.addEventListener('keydown', e => { if (e.key === '/' && !dlg.open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); openFind(); } });
 
-      // Redraw the 3D door sign once Amiri has loaded
+      // Redraw the 3D door sign once Amiri has loaded (Original Oxblood & Parchment)
       document.fonts.load("700 40px Amiri", "الباب").then(() => {
-        const fresh = makeLabelSprite('الباب', 'rgba(35,83,71,0.94)', '#DAF1DE', 2.4, 0.62);
+        const fresh = makeLabelSprite('الباب', 'rgba(103,52,58,0.95)', '#EDE2CF', 2.4, 0.62);
         const c = fresh.material.map.image, g = c.getContext('2d');
-        g.fillStyle = '#235347'; g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = '#DAF1DE'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = `700 ${Math.round(c.height * 0.5)}px Amiri`; g.fillText('DOOR / الباب', c.width / 2, c.height / 2);
+        g.fillStyle = '#67343A'; g.fillRect(0, 0, c.width, c.height);
+        g.strokeStyle = 'rgba(212,190,157,0.75)'; g.lineWidth = 6; g.strokeRect(4, 4, c.width - 8, c.height - 8);
+        g.fillStyle = '#EDE2CF'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `700 ${Math.round(c.height * 0.48)}px Amiri`; g.fillText('DOOR / الباب', c.width / 2, c.height / 2);
         fresh.material.map.needsUpdate = true;
         doorLabel.material = fresh.material;
       });
 
-      // ===== Main categories and sub-categories =====
+      // ===== Main categories and sub-categories ======
       const GROUPS = [
         ['العقيدة والفرق', 'Creed & Sects', 1, 2],
         ['القرآن وعلومه', 'Quran & Quranic Sciences', 3, 5],
