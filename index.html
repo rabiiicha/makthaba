@@ -3078,15 +3078,35 @@
       // =========================================================
       // 10. SUPABASE LIVE CLOUD BACKEND + MEMBER ID AUTH LAYER
       // =========================================================
-      // Paste your Supabase Project URL & Public Anon Key below before deploying to Vercel:
-          const SUPABASE_URL = 'https://fjyndjnddjiotixajiny.supabase.co/rest/v1/';
+      // Supabase project settings (Dashboard → Project Settings → API)
+      // Use the PROJECT ROOT url (no /rest/v1/ at the end) and the publishable / anon key.
+      const SUPABASE_URL_RAW = 'https://fjyndjnddjiotixajiny.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs';
+
+      // Safety net: strip an accidental "/rest/v1/" or trailing slash so createClient always gets the root URL
+      const SUPABASE_URL = String(SUPABASE_URL_RAW).trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+      const isPlaceholder = v => !v || /YOUR_|PASTE_|<.*>/i.test(v);
+
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        console.error('[MAKTHABA] supabase-js did not load (blocked CDN / offline). Running in local demo mode.');
+      }
       const IS_CLOUD = Boolean(
         window.supabase &&
-        SUPABASE_URL && !SUPABASE_URL.includes('https://fjyndjnddjiotixajiny.supabase.co/rest/v1/') &&
-        SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('sb_publishable_38Yg9hMstNx3YK6BQaq2Xg_pGv-vCLs')
+        typeof window.supabase.createClient === 'function' &&
+        !isPlaceholder(SUPABASE_URL) &&
+        !isPlaceholder(SUPABASE_ANON_KEY)
       );
-      const sb = IS_CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      const sb = IS_CLOUD
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } })
+        : null;
+      console.log('[MAKTHABA] Cloud mode:', IS_CLOUD, IS_CLOUD ? SUPABASE_URL : '');
+
+      function showCloudError(msg) {
+        console.error('[MAKTHABA][Supabase]', msg);
+        showToast('Supabase: ' + msg);
+        clearTimeout(showToast._id);
+        showToast._id = setTimeout(() => document.getElementById('toast').classList.add('hidden'), 8000);
+      }
 
       // Update login label for Member ID or Email in both languages
       I18N.en.email = 'Member ID or Email';
@@ -3102,12 +3122,23 @@
 
       async function syncFromCloud() {
         if (!IS_CLOUD) return;
-        const [catsRes, cellsRes, booksRes, volsRes] = await Promise.all([
-          sb.from('categories').select('*').order('id'),
-          sb.from('cell_categories').select('*'),
-          sb.from('books').select('*').order('created_at', { ascending: false }),
-          sb.from('book_volumes').select('*').order('vol_no')
-        ]);
+        let catsRes, cellsRes, booksRes, volsRes;
+        try {
+          [catsRes, cellsRes, booksRes, volsRes] = await Promise.all([
+            sb.from('categories').select('*').order('id'),
+            sb.from('cell_categories').select('*'),
+            sb.from('books').select('*').order('created_at', { ascending: false }),
+            sb.from('book_volumes').select('*').order('vol_no')
+          ]);
+        } catch (netErr) {
+          showCloudError('Cannot reach the server (' + (netErr.message || netErr) + '). Check the URL and your internet.');
+          return;
+        }
+        const failed = [catsRes, cellsRes, booksRes, volsRes].find(r => r && r.error);
+        if (failed) {
+          showCloudError(failed.error.message + ' — did you run supabase_setup.sql?');
+          return; // keep the current screen instead of wiping it with empty data
+        }
 
         if (catsRes.data && catsRes.data.length > 0) {
           db.categories = catsRes.data.map(c => ({
@@ -3329,7 +3360,7 @@
       rebuildAllBookMeshes();
       updateCellVisuals();
       fullRefresh();
-      if (IS_CLOUD) restoreCloudSession();
+      if (IS_CLOUD) restoreCloudSession().catch(err => showCloudError(err.message || String(err)));
       animate(performance.now());
     })();
   </script>
